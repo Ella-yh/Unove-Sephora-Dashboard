@@ -1902,12 +1902,12 @@ BMQ('btnAll').onclick=function(){this.classList.add('on');BMQ('btnTop').classLis
     +'<br>'+CW+' 대비 '+(d>=0?'▼':'▲')+Math.abs(d).toFixed(1)+'%<br><span style="color:#9fb0d6">전주 대비 증감은 '+CW+' 막대 기준</span>'));
   b24.addEventListener('mouseleave',HT);svg.appendChild(b24);
   const b=el('rect',{x:cx+1,y:Y(r.spd25),width:bw,height:pt+ih-Y(r.spd25),fill:NAVY,rx:1});
-  b.addEventListener('mousemove',e=>ST(e,'<b>'+r.region+' · '+CW+'</b><br>매장당 주간매출 $'+r.spd25.toFixed(1)+' ('+PW+' $'+r.spd24.toFixed(1)+', ▲'+d.toFixed(1)+'%)'
+  b.addEventListener('mousemove',e=>ST(e,'<b>'+r.region+' · '+CW+'</b><br>매장당 주간매출 $'+r.spd25.toFixed(1)+' ('+PW+' $'+r.spd24.toFixed(1)+', '+(d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'%)'
     +'<br>권역 매출 '+usd(r.sales25)+' · 판매매장 '+r.stores+'개<br>권역 매장 재고 '+usd(r.inv)));
   b.addEventListener('mouseleave',HT);svg.appendChild(b);
   svg.appendChild(txt(cx,Y(r.spd25)-4,'$'+r.spd25.toFixed(0),{'text-anchor':'middle',fill:'#333','font-size':9,'font-weight':700}));
   r.region.replace(' ','\n').split('\n').forEach((p,k)=>svg.appendChild(txt(cx,H-30+k*10,p,{'text-anchor':'middle',fill:'#333','font-size':8.5})));
-  svg.appendChild(txt(cx,H-8,'▲'+d.toFixed(0)+'%',{'text-anchor':'middle',fill:GREEN,'font-size':8}));});
+  svg.appendChild(txt(cx,H-8,(d>=0?'▲':'▼')+Math.abs(d).toFixed(0)+'%',{'text-anchor':'middle',fill:d>=0?GREEN:RED,'font-size':8}));});   // 2026-12-03 하락이면 ▼·빨강 (이전엔 「▲-23%」로 표시)
  BMQ('chRegion').innerHTML='';BMQ('chRegion').appendChild(svg);
  if(typeof window.ctyRegionsFoot_==='function')window.ctyRegionsFoot_(BMQ('chRegion'));})();
 
