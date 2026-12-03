@@ -1697,7 +1697,7 @@ function chart(host,o){
   if(o.ref){const y=Y(o.ref);svg.appendChild(el('line',{x1:pl,x2:W-pr,y1:y,y2:y,stroke:RED,'stroke-width':1.5,'stroke-dasharray':'5 3'}));
     svg.appendChild(txt(W-pr-2,y-4,o.refLabel,{'text-anchor':'end',fill:RED,'font-size':8.5,'font-weight':700,stroke:'#fff','stroke-width':3.2,'paint-order':'stroke','stroke-linejoin':'round'}));}
   if(o.refPerBar){o.refPerBar.forEach((rv,i)=>{if(!rv)return;const y=Y(rv);
-    svg.appendChild(el('line',{x1:X(i)-bw/2-3,x2:X(i)+bw/2+3,y1:y,y2:y,stroke:RED,'stroke-width':1.6}));});
+    svg.appendChild(el('line',Object.assign({x1:X(i)-bw/2-3,x2:X(i)+bw/2+3,y1:y,y2:y,stroke:RED,'stroke-width':1.6},o.refPerBarDash?{'stroke-dasharray':'4 2'}:{})));});
     const li=o.refPerBar.length-1,ly=Y(o.refPerBar[li]);
     svg.appendChild(txt(X(li),ly-6,o.refPerBarLabel||'월 목표',{'text-anchor':'middle',fill:RED,'font-size':8.5,'font-weight':700,stroke:'#fff','stroke-width':3.2,'paint-order':'stroke','stroke-linejoin':'round'}));}
   if(o.line){const l=o.line;svg.appendChild(el('polyline',{points:l.data.map((v,i)=>X(i)+','+LY(v)).join(' '),fill:'none',stroke:l.color,'stroke-width':1.7}));
@@ -1737,13 +1737,14 @@ function drawTrend(g){
   chart(BMQ('chTrend'),{labels:labels,H:248,W:820,pr:44,band:band,
     stacks:stacks||[{name:'B&M',color:NAVY,data:bm},{name:'.COM',color:ROSE,data:com}],
     line:{name:'B&M 비중',color:CLICKS,data:bm.map((v,i)=>v==null?0:Math.max(0,Math.min(100,v/Math.max(1,v+com[i])*100))),min:0,max:100,fmt:v=>Math.round(v)+'%',tipF:v=>v.toFixed(1)+'%'},
-    ref:ref,refLabel:refL,refPerBar:perBar,refPerBarLabel:(stacks&&perBar)?'월 기준선':'',yFmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v),tipT:tipT,xTicks:ticks,negNote:'(반품)'});
+    ref:ref,refLabel:refL,refPerBar:perBar,refPerBarLabel:(stacks&&perBar)?'월 기준선':'',refPerBarDash:!!(stacks&&perBar),yFmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v),tipT:tipT,xTicks:ticks,negNote:'(반품)'});
   BMQ('trendFoot').innerHTML=foot+' <span style="color:#ddd">| 렌더 '+(performance.now()-t0).toFixed(0)+'ms</span>';}
 drawTrend('w');
 BMQA('[data-g]').forEach(b=>b.addEventListener('click',()=>{
   BMQA('[data-g]').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawTrend(b.dataset.g);}));
 
 (function(){const g=D.goal,vel=g.wk_cur/g.wk_target*100,ach=g.cum/g.target*100,ideal=g.pace_ideal/g.target*100;
+ if(typeof window.ctyBmGoal_==='function'){const cg=window.ctyBmGoal_();if(cg){BMQ('goalCard').innerHTML=cg;return;}}   // 2026-12-03 캐나다 = 평시 기준선 카드
  BMQ('goalCard').innerHTML=
   '<div class="chart-sec-title"><span>$5M 목표 진척</span><span style="font-size:9px;color:#9ca3af">'+g.weeks_done+'주 경과 / 남은 '+g.weeks_left+'주</span></div>'
  +'<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">'+vel.toFixed(1)+'%</div>'
@@ -1764,7 +1765,8 @@ BMQA('[data-g]').forEach(b=>b.addEventListener('click',()=>{
  +'<div style="display:flex;justify-content:space-between;font-size:9px;color:#9ca3af;margin-top:3px">'
  +'<span>누계 B&M '+usd(g.ytd_bm)+' ('+(g.ytd_bm/g.cum*100).toFixed(1)+'%)</span>'
  +'<span>.COM '+usd(g.ytd_com)+' ('+(g.ytd_com/g.cum*100).toFixed(1)+'%)</span></div>'
- +'<div class="foot">누계는 세포라 주간 리포트의 YTD 값(회계연도 W1부터)을 그대로 사용합니다. 세포라 사후 소급 조정 때문에 주간 합산과 완전히 같지 않을 수 있습니다.</div>';})();
+ +'<div class="foot">누계는 세포라 주간 리포트의 YTD 값(회계연도 W1부터)을 그대로 사용합니다. 세포라 사후 소급 조정 때문에 주간 합산과 완전히 같지 않을 수 있습니다.</div>';
+ if(typeof CTY!=='undefined'&&CTY==='ALL')BMQ('goalCard').insertAdjacentHTML('afterbegin','<div class="foot" style="margin:0 0 6px;color:#7B3F1D">$5M 목표는 미국 연 목표라 이 카드는 미국 값입니다 (캐나다 기준선은 국가 칩 「캐나다」).</div>');})();
 
 /* inventory */
 (function(){const host=BMQ('chInstock'),v=D.wk_instock,n=v.length,
@@ -4462,8 +4464,10 @@ const CTY_WHY = {
 };
 const CTY_COLOR = { US:'#d97070', CA:'#7B3F1D' };   // 미국 = UNOVE 분홍(통합 탭 매출 막대) (2026-10-12 · 이전 파랑 #1D4ED8)
 const CTY_CA_SHADE = { total:'#7B3F1D', com:'#A8693A', bam:'#D4A373' };
-// 2026-12-03 민경 「평시 주 $21K를 기준선으로 일단 넣어줘」 — 캐나다 B&M 매출 추이 기준선. 사업팀 목표가 아니라 평시 실적 기준선(행사 주 제외 W35~38·W42~43 평균 $22,313 참고)
-const CA_BASE_WK = 21000;   // 「캐나다」 칩 막대 — 갈색 진하기로 채널 구분 (2026-10-12)
+// 2026-12-03 민경 「평시 기준선 주 $21.0K(W32~W38 실매출 평균)」 — 캐나다 B&M 매출 추이·목표 카드 기준선. 사업팀 목표가 아니라 평시 실적 기준선.
+//   Raw_CA_일간 전체 매출(B&M+.COM, USD) W32~W38 7주 합 $147,219.77 ÷ 7 = $21,031 → $21.0K
+const CA_BASE_WK = 21000;
+const CA_BASE_LBL = '평시 기준선 주 $21.0K(W32~W38 실매출 평균)';   // 「캐나다」 칩 막대 — 갈색 진하기로 채널 구분 (2026-10-12)
 const CA_ENTRY_WEEK = 'W28';   // 캐나다 진입 — 닷컴 첫 매출 W28 1,453.37 · 매장 첫 판매 W30 (MJ 2026-10-08)
 const CTY_ENTRY_LABEL = '캐나다 진입 (닷컴 W28 · 매장 W30)';
 function ctyNA_(why) { return '<span class="cty-na">—</span>'; }
@@ -5108,10 +5112,10 @@ window.ctyBmTrend_ = function(g, D) {
   var ref = null, refL = '', perBar = null;
   if (ALL) foot += ' 목표선은 미국 $5M 목표 기준이라 전체에는 그리지 않습니다.';
   else {   // 캐나다 평시 기준선 — 주 $21,000 · 일 = ÷7 · 월 = 주 × 그 달 캐나다 주 수
-    if (g === 'w') { ref = CA_BASE_WK; refL = '캐나다 기준선 $' + CA_BASE_WK.toLocaleString() + '/주'; }
-    else if (g === 'd') { ref = Math.round(CA_BASE_WK / 7); refL = '캐나다 기준선 $' + ref.toLocaleString() + '/일'; }
+    if (g === 'w') { ref = CA_BASE_WK; refL = CA_BASE_LBL; }
+    else if (g === 'd') { ref = Math.round(CA_BASE_WK / 7); refL = '평시 기준선 일 $' + ref.toLocaleString() + '(주 $21.0K ÷ 7)'; }
     else perBar = monKeys.map(function(m){ return (caWk[m] || 0) * CA_BASE_WK; });
-    foot += ' 빨간 선 = 캐나다 평시 기준선 주 $' + CA_BASE_WK.toLocaleString() + (g === 'd' ? '(일 = ÷7)' : g === 'm' ? '(월 = 주 × 그 달 캐나다 주 수)' : '') + ' — 사업팀 목표가 아닌 평시 실적 기준선입니다.';
+    foot += ' 빨간 점선 = ' + CA_BASE_LBL + (g === 'd' ? ' — 일 = ÷7' : g === 'm' ? ' — 월 = 주 × 그 달 캐나다 주 수' : '') + ' · 사업팀 목표가 아닌 평시 실적 기준선입니다 (미국 $5M 목표선 대신).';
   }
   if (ALL) foot += ' 막대 = 미국(아래 2칸) + 캐나다(위 2칸)를 나라별로 쌓음 · 「B&amp;M 비중」 선은 두 나라 합 기준' + (miss ? ' · 캐나다 자료가 없는 ' + miss + '칸은 비움(미국만 그리지 않음)' : '') + '.';
   // 2026-12-03 민경 「B&M 매출 추이 그래프도 캐나다 나눠」 — 캐나다 = 갈색(다른 탭과 같은 CTY_CA_SHADE) · 전체 = 나라별 4칸
@@ -5120,6 +5124,34 @@ window.ctyBmTrend_ = function(g, D) {
        { name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }]
     : [{ name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }];
   return { labels: labels, bm: bm, com: com, tipT: tipT, foot: foot, stacks: stacks, ref: ref, refL: refL, perBar: perBar };
+};
+// 2026-12-03 민경 「$5M 목표 그래프 캐나다 보기도 넣고, 캐나다는 목표선 대신 평시 기준선」 — 목표 카드
+//   캐나다 = 평시 기준선($21.0K/주) 대비 카드 · 전체 = 미국 $5M 카드 위에 「미국 값」 안내 · 미국 = null(원래 카드)
+window.ctyBmGoal_ = function() {
+  if (CTY === 'US') return null;
+  var c = caData_();
+  var head = function(t, s){ return '<div class="chart-sec-title"><span>' + t + '</span><span style="font-size:9px;color:#9ca3af">' + s + '</span></div>'; };
+  if (CTY === 'ALL') return null;
+  if (!c || !c.wk || !c.wk.length) return head('캐나다 평시 기준선 대비', '') + '<div class="foot"><span class="cty-na">' + CA_WHY.none + '</span></div>';
+  var nf = function(v){ return '$' + Math.round(v).toLocaleString(); };
+  var ei = c.weeks.indexOf(CA_ENTRY_WEEK), b32 = c.weeks.indexOf('W32');
+  var rows = c.wk.filter(function(x){ return c.weeks.indexOf(x.w) >= b32; });   // 기준선 산출 시작 주(W32)부터
+  var last = c.wk[c.wk.length - 1], lt = last.bm + last.com, vel = lt / CA_BASE_WK * 100;
+  var over = rows.filter(function(x){ return x.bm + x.com >= CA_BASE_WK; }).length;
+  var cum = 0; c.wk.forEach(function(x){ if (c.weeks.indexOf(x.w) >= ei) cum += x.bm + x.com; });
+  var base4 = c.wk.slice(-4), avg4 = base4.reduce(function(a, x){ return a + x.bm + x.com; }, 0) / base4.length;
+  var BR = '#7B3F1D';
+  return head('캐나다 평시 기준선 대비', last.w + ' 마감 · 진입 ' + CA_ENTRY_WEEK + '부터 ' + (c.wk.length - ei) + '주')
+   + '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">' + vel.toFixed(1) + '%</div>'
+   + '<div style="font-size:8.5px;letter-spacing:.9px;text-transform:uppercase;color:#9ca3af">기준선 대비 ' + last.w + '</div></div>'
+   + '<div class="gauge" style="margin-top:7px"><i style="width:' + Math.min(100, vel) + '%;background:' + BR + '"></i><div class="mark" style="left:100%"></div></div>'
+   + '<div style="display:flex;justify-content:space-between;font-size:8.5px;color:#9ca3af;margin-top:4px"><span>' + last.w + ' ' + nf(lt) + '</span><span style="color:#E0464B;font-weight:700">평시 기준선 ' + nf(CA_BASE_WK) + '/주</span></div>'
+   + '<div style="height:1px;background:#EBEBEF;margin:12px 0"></div>'
+   + '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">' + over + ' / ' + rows.length + '주</div>'
+   + '<div style="font-size:8.5px;letter-spacing:.9px;text-transform:uppercase;color:#9ca3af">W32 이후 기준선 이상</div></div>'
+   + '<div style="background:#F5F5F8;border-radius:3px;padding:8px 10px;margin-top:11px;font-size:9.5px;color:#444;line-height:1.85">'
+   + '최근 4주 평균 <b>' + nf(avg4) + '</b>/주 (' + base4.map(function(x){ return x.w; }).join('·') + ')<br>진입 후 누계 <b>' + nf(cum) + '</b> (' + CA_ENTRY_WEEK + '~' + last.w + ')</div>'
+   + '<div class="foot">' + CA_BASE_LBL + ' — 사업팀 목표가 아닌 평시 실적 기준선입니다. $5M 목표는 미국 연 목표라 캐나다에 적용하지 않습니다. 금액 = 캐나다 B&amp;M+.COM 주간 실매출(USD).</div>';
 };
 // 2026-12-03 B&M 매출 추이 범례 — stacks 가 없으면(미국) 원래 범례
 window.ctyBmTrendLeg_ = function(stacks) {
