@@ -5060,7 +5060,7 @@ window.ctyRegions_ = function(D) {
   if (CTY === 'US') return null;
   var ca = ctyCaRegions_(ctyCaStores_(D)).sort(function(a, b){ return b.spd25 - a.spd25; });
   if (CTY === 'CA') return ca;
-  return D.regions.concat(ca);
+  return D.regions.concat(ca.map(function(r){ return r.region === '미매핑' ? Object.assign({}, r, { region: '캐나다 미매핑' }) : r; }));   // 미국 「미매핑」과 구분
 };
 window.ctyRegionsFoot_ = function(host) {
   if (!host || CTY === 'US') return;
