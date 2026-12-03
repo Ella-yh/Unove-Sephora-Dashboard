@@ -1699,7 +1699,7 @@ function chart(host,o){
   if(o.refPerBar){o.refPerBar.forEach((rv,i)=>{if(!rv)return;const y=Y(rv);
     svg.appendChild(el('line',{x1:X(i)-bw/2-3,x2:X(i)+bw/2+3,y1:y,y2:y,stroke:RED,'stroke-width':1.6}));});
     const li=o.refPerBar.length-1,ly=Y(o.refPerBar[li]);
-    svg.appendChild(txt(X(li),ly-6,'월 목표',{'text-anchor':'middle',fill:RED,'font-size':8.5,'font-weight':700,stroke:'#fff','stroke-width':3.2,'paint-order':'stroke','stroke-linejoin':'round'}));}
+    svg.appendChild(txt(X(li),ly-6,o.refPerBarLabel||'월 목표',{'text-anchor':'middle',fill:RED,'font-size':8.5,'font-weight':700,stroke:'#fff','stroke-width':3.2,'paint-order':'stroke','stroke-linejoin':'round'}));}
   if(o.line){const l=o.line;svg.appendChild(el('polyline',{points:l.data.map((v,i)=>X(i)+','+LY(v)).join(' '),fill:'none',stroke:l.color,'stroke-width':1.7}));
     if(n<=30)l.data.forEach((v,i)=>svg.appendChild(el('circle',{cx:X(i),cy:LY(v),r:2.2,fill:l.color})));}
   const step=Math.ceil(n/(o.xTicks||12));let last=-99;
@@ -1730,13 +1730,14 @@ function drawTrend(g){
     foot='월별 · 주차 마감일 기준 집계. 빨간 눈금 = 해당 월 목표($96,154 × 그 달 주수). <b>2026-02는 런칭월이라 3주만 포함</b>(부분 구간).';}
   let stacks=null;
   if(typeof window.ctyBmTrend_==='function'){const o=window.ctyBmTrend_(g,D);   // 국가 분리 6차 — 캐나다·전체면 막대를 바꾸고 목표선은 끈다
-    if(o){labels=o.labels;bm=o.bm;com=o.com;ref=null;perBar=null;band=null;tipT=o.tipT;foot=o.foot;stacks=o.stacks||null;   // 2026-12-03 국가별 막대(o.stacks)
+    if(o){labels=o.labels;bm=o.bm;com=o.com;ref=o.ref||null;refL=o.refL||'';perBar=o.perBar||null;band=null;tipT=o.tipT;foot=o.foot;stacks=o.stacks||null;   // 2026-12-03 캐나다 평시 기준선(o.ref·o.perBar)
+         // 2026-12-03 국가별 막대(o.stacks)
       if(!labels.length){BMQ('chTrend').innerHTML='';BMQ('trendFoot').innerHTML=foot;return;}}}
   if(typeof window.ctyBmTrendLeg_==='function')window.ctyBmTrendLeg_(stacks);   // 범례도 막대 구성에 맞춘다(미국이면 원래 범례)
   chart(BMQ('chTrend'),{labels:labels,H:248,W:820,pr:44,band:band,
     stacks:stacks||[{name:'B&M',color:NAVY,data:bm},{name:'.COM',color:ROSE,data:com}],
     line:{name:'B&M 비중',color:CLICKS,data:bm.map((v,i)=>v==null?0:Math.max(0,Math.min(100,v/Math.max(1,v+com[i])*100))),min:0,max:100,fmt:v=>Math.round(v)+'%',tipF:v=>v.toFixed(1)+'%'},
-    ref:ref,refLabel:refL,refPerBar:perBar,yFmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v),tipT:tipT,xTicks:ticks,negNote:'(반품)'});
+    ref:ref,refLabel:refL,refPerBar:perBar,refPerBarLabel:(stacks&&perBar)?'월 기준선':'',yFmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v),tipT:tipT,xTicks:ticks,negNote:'(반품)'});
   BMQ('trendFoot').innerHTML=foot+' <span style="color:#ddd">| 렌더 '+(performance.now()-t0).toFixed(0)+'ms</span>';}
 drawTrend('w');
 BMQA('[data-g]').forEach(b=>b.addEventListener('click',()=>{
@@ -4460,7 +4461,9 @@ const CTY_WHY = {
   caDaily:'캐나다는 주 단위 자료만 있습니다 (일 보기 잠금)'
 };
 const CTY_COLOR = { US:'#d97070', CA:'#7B3F1D' };   // 미국 = UNOVE 분홍(통합 탭 매출 막대) (2026-10-12 · 이전 파랑 #1D4ED8)
-const CTY_CA_SHADE = { total:'#7B3F1D', com:'#A8693A', bam:'#D4A373' };   // 「캐나다」 칩 막대 — 갈색 진하기로 채널 구분 (2026-10-12)
+const CTY_CA_SHADE = { total:'#7B3F1D', com:'#A8693A', bam:'#D4A373' };
+// 2026-12-03 민경 「평시 주 $21K를 기준선으로 일단 넣어줘」 — 캐나다 B&M 매출 추이 기준선. 사업팀 목표가 아니라 평시 실적 기준선(행사 주 제외 W35~38·W42~43 평균 $22,313 참고)
+const CA_BASE_WK = 21000;   // 「캐나다」 칩 막대 — 갈색 진하기로 채널 구분 (2026-10-12)
 const CA_ENTRY_WEEK = 'W28';   // 캐나다 진입 — 닷컴 첫 매출 W28 1,453.37 · 매장 첫 판매 W30 (MJ 2026-10-08)
 const CTY_ENTRY_LABEL = '캐나다 진입 (닷컴 W28 · 매장 W30)';
 function ctyNA_(why) { return '<span class="cty-na">—</span>'; }
@@ -5091,7 +5094,10 @@ window.ctyBmTrend_ = function(g, D) {
     var byM = {}; c.wk.forEach(function(x){ var k = String(x.we).slice(0, 7); var o = byM[k] || (byM[k] = { bm: 0, com: 0 }); o.bm += x.bm; o.com += x.com; });
     var ms = ALL ? D.months : D.months.filter(function(m){ return byM[m] && (byM[m].bm || byM[m].com); });
     var m0 = Object.keys(byM).sort()[0];
-    ms.forEach(function(m){ var i = D.months.indexOf(m), x = byM[m] || (m < m0 ? { bm: 0, com: 0 } : null);
+    var caWk = {}, ei = c.weeks.indexOf(CA_ENTRY_WEEK);
+    c.wk.forEach(function(x){ if (c.weeks.indexOf(x.w) >= ei) { var k = String(x.we).slice(0, 7); caWk[k] = (caWk[k] || 0) + 1; } });   // 기준선용 — 그 달에 끝나는 캐나다 주 수(진입 W28부터)
+    var monKeys = [];
+    ms.forEach(function(m){ monKeys.push(m); var i = D.months.indexOf(m), x = byM[m] || (m < m0 ? { bm: 0, com: 0 } : null);
       push(m.slice(2).replace('-', '/'), D.mon_bm[i] || 0, D.mon_com[i] || 0, x ? x.bm : null, x ? x.com : null); });
     tipT = function(i){ return ms[i]; };
     foot = '월별 · 주차 마감일 기준 집계 (미국 월 막대와 같은 방식)';
@@ -5099,14 +5105,21 @@ window.ctyBmTrend_ = function(g, D) {
   var tb = bm.concat(com).some(function(v){ return v != null; });
   var tot = bm.map(function(v, i){ return v == null ? 0 : v + com[i]; }), last = tot.length - 1;
   if (tb && last >= 0) foot += '. 마지막 칸 ' + nf(tot[last]) + '.';
-  foot += ' 목표선은 미국 $5M 목표 기준이라 ' + (ALL ? '전체' : '캐나다') + '에는 그리지 않습니다.';
+  var ref = null, refL = '', perBar = null;
+  if (ALL) foot += ' 목표선은 미국 $5M 목표 기준이라 전체에는 그리지 않습니다.';
+  else {   // 캐나다 평시 기준선 — 주 $21,000 · 일 = ÷7 · 월 = 주 × 그 달 캐나다 주 수
+    if (g === 'w') { ref = CA_BASE_WK; refL = '캐나다 기준선 $' + CA_BASE_WK.toLocaleString() + '/주'; }
+    else if (g === 'd') { ref = Math.round(CA_BASE_WK / 7); refL = '캐나다 기준선 $' + ref.toLocaleString() + '/일'; }
+    else perBar = monKeys.map(function(m){ return (caWk[m] || 0) * CA_BASE_WK; });
+    foot += ' 빨간 선 = 캐나다 평시 기준선 주 $' + CA_BASE_WK.toLocaleString() + (g === 'd' ? '(일 = ÷7)' : g === 'm' ? '(월 = 주 × 그 달 캐나다 주 수)' : '') + ' — 사업팀 목표가 아닌 평시 실적 기준선입니다.';
+  }
   if (ALL) foot += ' 막대 = 미국(아래 2칸) + 캐나다(위 2칸)를 나라별로 쌓음 · 「B&amp;M 비중」 선은 두 나라 합 기준' + (miss ? ' · 캐나다 자료가 없는 ' + miss + '칸은 비움(미국만 그리지 않음)' : '') + '.';
   // 2026-12-03 민경 「B&M 매출 추이 그래프도 캐나다 나눠」 — 캐나다 = 갈색(다른 탭과 같은 CTY_CA_SHADE) · 전체 = 나라별 4칸
   var stacks = ALL
     ? [{ name: '미국 B&M', color: '#1D2847', data: uB }, { name: '미국 .COM', color: '#D9A89A', data: uC },
        { name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }]
     : [{ name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }];
-  return { labels: labels, bm: bm, com: com, tipT: tipT, foot: foot, stacks: stacks };
+  return { labels: labels, bm: bm, com: com, tipT: tipT, foot: foot, stacks: stacks, ref: ref, refL: refL, perBar: perBar };
 };
 // 2026-12-03 B&M 매출 추이 범례 — stacks 가 없으면(미국) 원래 범례
 window.ctyBmTrendLeg_ = function(stacks) {
