@@ -5007,9 +5007,9 @@ window.ctySkuCharts_ = function(o) {
   $('sk_trendLeg').innerHTML = ds.map(function(d){ return '<span><i style="background:' + d.color + '"></i>' + o.esc(d.label) + '</span>'; }).join('');
   var srcs = {}; Object.keys(has).forEach(function(k){ srcs[R.src[k]] = (srcs[R.src[k]] || []).concat(o.nmk(k)); });
   var srcTxt = Object.keys(srcs).map(function(s){ return (s === '월간 SKU' ? 'Raw_CA_월간_SKU(USD)' : 'Raw_CA_BM재고(C$)') + ' ' + srcs[s][0] + (srcs[s].length > 1 ? '~' + srcs[s][srcs[s].length - 1] : ''); }).join(' · ');
-  if (foot) foot.innerHTML = (foot.innerHTML ? foot.innerHTML + '<br>' : '') + '캐나다 = ' + srcTxt + ' · 자료가 없는 구간은 ' + (CA_ ? '빈칸' : '미국만') + ' · SKU 선택은 미국 SKU에만 적용';
-  // 순위 — 최근 구간(o.L1) · 채널 구성 — 같은 구간 B&M·.COM
-  var L1 = o.L1;
+  if (foot) foot.innerHTML = ((!CA_ && foot.innerHTML) ? foot.innerHTML + '<br>' : '') + '캐나다 = ' + srcTxt + ' · 자료가 없는 구간은 ' + (CA_ ? '빈칸' : '미국만') + ' · SKU 선택은 미국 SKU에만 적용';
+  // 순위 — 최근 구간 · 채널 구성 — 같은 구간 B&M·.COM. 캐나다 단독이면 요약 카드와 같이 캐나다 자료가 있는 마지막 구간
+  var hk = o.keys.filter(function(k){ return has[k]; }), L1 = CA_ ? hk[hk.length - 1] : o.L1;
   if (!has[L1] && CA_) { $('sk_chRank').innerHTML = '<div class="foot">' + note(o.nmk(L1) + ' — ' + CASK_NA) + '</div>'; $('sk_chMix').innerHTML = $('sk_chRank').innerHTML; return; }
   var caRk = Object.keys(R.per).map(function(s){ return [(CA_ ? '' : '[캐나다] ') + R.nm[s], R.per[s][L1] || 0]; }).filter(function(r){ return r[1] > 0; });
   var rk = (CA_ ? caRk : o.rkAll.map(function(r){ return ['[미국] ' + r[0], r[1]]; }).concat(caRk)).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 12);
