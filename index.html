@@ -1766,7 +1766,7 @@ BMQA('[data-g]').forEach(b=>b.addEventListener('click',()=>{
  +'<span>누계 B&M '+usd(g.ytd_bm)+' ('+(g.ytd_bm/g.cum*100).toFixed(1)+'%)</span>'
  +'<span>.COM '+usd(g.ytd_com)+' ('+(g.ytd_com/g.cum*100).toFixed(1)+'%)</span></div>'
  +'<div class="foot">누계는 세포라 주간 리포트의 YTD 값(회계연도 W1부터)을 그대로 사용합니다. 세포라 사후 소급 조정 때문에 주간 합산과 완전히 같지 않을 수 있습니다.</div>';
- if(typeof CTY!=='undefined'&&CTY==='ALL')BMQ('goalCard').insertAdjacentHTML('afterbegin','<div class="foot" style="margin:0 0 6px;color:#7B3F1D">$5M 목표는 미국 연 목표라 이 카드는 미국 값입니다 (캐나다 기준선은 국가 칩 「캐나다」).</div>');})();
+ if(typeof CTY!=='undefined'&&CTY==='ALL')BMQ('goalCard').insertAdjacentHTML('afterbegin',(typeof window.ctyQ4Card_==='function'?window.ctyQ4Card_():'')+'<div class="foot" style="margin:0 0 6px;color:#7B3F1D">$5M 목표는 미국 연 목표라 이 카드는 미국 값입니다 (캐나다 기준선은 국가 칩 「캐나다」).</div>');})();
 
 /* inventory */
 (function(){const host=BMQ('chInstock'),v=D.wk_instock,n=v.length,
@@ -5136,6 +5136,43 @@ window.ctyBmTrend_ = function(g, D) {
 };
 // 2026-12-03 민경 「$5M 목표 그래프 캐나다 보기도 넣고, 캐나다는 목표선 대신 평시 기준선」 — 목표 카드
 //   캐나다 = 평시 기준선($21.0K/주) 대비 카드 · 전체 = 미국 $5M 카드 위에 「미국 값」 안내 · 미국 = null(원래 카드)
+// 2026-12-03 민경 「B&M 탭 「전체」 화면 4Q $1.63M(미국+캐나다) 진척 카드」
+//   목표 = 어노브 세포라 4Q(2026-10-01~12-31) $1.63M — 미국+캐나다 포함, 셀스루(POS 실매출) 기준 (민경 2026-11-11 · 12-03 확인)
+//   진척 = 미국 Raw_실매출(SALES_BY_DATE · 미국만) + 캐나다 Raw_CA_일간(CADATA.daily · USD) 일별 합
+//   두 나라 모두 자료가 있는 마지막 날까지만 더한다(한쪽만 있는 날은 넣지 않음). 날짜 = 세포라 원본 일자(ET)
+const Q4_TARGET = 1630000, Q4_START = '2026-10-01', Q4_END = '2026-12-31';
+window.ctyQ4Card_ = function() {
+  var nf = function(v){ return '$' + Math.round(v).toLocaleString(); };
+  var head = '<div class="chart-sec-title"><span>4Q $1.63M 진척 (미국+캐나다)</span>';
+  var ca = caDaily_();
+  var us = (typeof SALES_BY_DATE !== 'undefined') ? SALES_BY_DATE : {};
+  var inQ = function(d){ return d >= Q4_START && d <= Q4_END; };
+  var usD = Object.keys(us).filter(function(d){ return inQ(d) && us[d]; }).sort();
+  var caD = ca ? Object.keys(ca).filter(inQ).sort() : [];
+  if (!usD.length || !caD.length) return head + '</div><div class="foot"><span class="cty-na">— ' + (!usD.length ? '미국 4Q 실매출(Raw_실매출) 자료가 없습니다' : '캐나다 일별 실매출(Raw_CA_일간) 자료가 없습니다') + '</span></div>';
+  var last = usD[usD.length - 1] < caD[caD.length - 1] ? usD[usD.length - 1] : caD[caD.length - 1];
+  var uS = 0, cS = 0, u7 = 0, c7 = 0;
+  var d0 = new Date(Q4_START + 'T00:00:00Z'), dl = new Date(last + 'T00:00:00Z'), de = new Date(Q4_END + 'T00:00:00Z');   // UTC 로 계산 — toISOString 이 하루 밀리지 않게
+  var days = Math.round((dl - d0) / 864e5) + 1, total = Math.round((de - d0) / 864e5) + 1, left = total - days;
+  var w7 = new Date(dl.getTime() - 6 * 864e5).toISOString().slice(0, 10);
+  usD.forEach(function(d){ if (d > last) return; var v = us[d].total || 0; uS += v; if (d >= w7) u7 += v; });
+  caD.forEach(function(d){ if (d > last) return; var v = (ca[d].bm || 0) + (ca[d].com || 0); cS += v; if (d >= w7) c7 += v; });
+  var cum = uS + cS, ach = cum / Q4_TARGET * 100, ideal = days / total * 100, vel = cum / (Q4_TARGET * days / total) * 100;
+  var need = left > 0 ? (Q4_TARGET - cum) / left : 0, avg7 = (u7 + c7) / 7;
+  var RED = '#E0464B', md = function(d){ return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); };
+  return head + '<span style="font-size:9px;color:#9ca3af">' + md(Q4_START) + '~' + md(last) + ' · ' + days + '일 경과 / 남은 ' + left + '일</span></div>'
+   + '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">' + ach.toFixed(1) + '%</div>'
+   + '<div style="font-size:8.5px;letter-spacing:.9px;text-transform:uppercase;color:#9ca3af">4Q 누계 달성률</div></div>'
+   + '<div class="gauge" style="margin-top:7px"><i style="width:' + Math.min(100, ach) + '%;background:#1D2847"></i><div class="mark" style="left:' + ideal + '%"></div></div>'
+   + '<div style="display:flex;justify-content:space-between;font-size:8.5px;color:#9ca3af;margin-top:4px"><span>누계 ' + nf(cum) + ' / ' + nf(Q4_TARGET) + '</span><span style="color:' + RED + ';font-weight:700">▲ 기간 경과 ' + ideal.toFixed(1) + '%</span></div>'
+   + '<div style="background:#F5F5F8;border-radius:3px;padding:8px 10px;margin-top:11px;font-size:9.5px;color:#444;line-height:1.85">'
+   + '목표 속도 대비 <b style="color:' + (vel >= 100 ? '#16a34a' : RED) + '">' + vel.toFixed(1) + '%</b> · 잔여 <b>' + nf(Math.max(0, Q4_TARGET - cum)) + '</b><br>'
+   + '필요 일평균 <b style="color:' + RED + '">' + nf(need) + '</b> <span style="color:#9ca3af">(최근 7일 ' + md(w7) + '~' + md(last) + ' 일평균 ' + nf(avg7) + ' = 필요치의 ' + (need > 0 ? (avg7 / need * 100).toFixed(0) : '—') + '%)</span></div>'
+   + '<div style="display:flex;gap:4px;margin-top:9px"><span style="flex:' + uS + ';background:#d97070;height:7px;border-radius:1px"></span><span style="flex:' + cS + ';background:#7B3F1D;height:7px;border-radius:1px"></span></div>'
+   + '<div style="display:flex;justify-content:space-between;font-size:9px;color:#9ca3af;margin-top:3px"><span>미국 ' + nf(uS) + ' (' + (uS / cum * 100).toFixed(1) + '%)</span><span>캐나다 ' + nf(cS) + ' (' + (cS / cum * 100).toFixed(1) + '%)</span></div>'
+   + '<div class="foot">목표 $1.63M = 어노브 세포라 4Q(10/1~12/31) 미국+캐나다 · 셀스루(POS 실매출) 기준. 누계 = 미국 Raw_실매출 + 캐나다 Raw_CA_일간(USD) 일별 합, 두 나라 모두 자료가 있는 ' + md(last) + '까지 · ▲ = 기간 경과율(목표를 날짜에 고르게 나눈 기준)</div>'
+   + '<div style="height:1px;background:#EBEBEF;margin:14px 0 10px"></div>';
+};
 window.ctyBmGoal_ = function() {
   if (CTY === 'US') return null;
   var c = caData_();
