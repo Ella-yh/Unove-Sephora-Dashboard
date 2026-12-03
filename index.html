@@ -5565,6 +5565,7 @@ window.ctySkuTable_ = function(x) {
   if (!why && !caKeys.length) why = '선택 구간에 캐나다 SKU 자료가 없습니다' + (x.M !== 's' && x.P === 'w' ? ' (주간 원본에 수량 열 없음)' : '') + (x.C !== 't' && x.P === 'm' ? ' (월간 SKU에는 채널 구분 없음)' : '');
   var head = tbl.querySelectorAll('thead tr');
   if (CA_ && head.length > 1) head[0].parentNode.removeChild(head[0]);   // 프로모션 행은 미국 Raw_이벤트 — 캐나다 보기에서는 뺀다
+  if (CA_) tbl.querySelectorAll('thead .promo-pill').forEach(function(e){ var b = e.previousSibling; if (b && b.nodeName === 'BR') b.remove(); e.remove(); });   // 월 머리글 프로모션 표시도 미국 이벤트
   var sumUs = tb.querySelector('tr.sumrow:not(.subrow) td:nth-child(2)');
   if (!CA_ && sumUs) sumUs.textContent = '미국 ' + sumUs.textContent;
   if (why) { if (CA_) tb.innerHTML = msgRow('캐나다 — ' + why); else tb.insertAdjacentHTML('beforeend', msgRow('캐나다 — ' + why)); return; }
