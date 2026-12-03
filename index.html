@@ -8312,7 +8312,58 @@ async function verifyGoogleToken(token) {
     document.getElementById('loginErr').textContent = '로그인 오류: ' + e.message;
   }
 }
+// ═══ 업데이트 공지 팝업 — 2026-12-03 게시, 12/12까지(한국시간) 로그인 후 표시. 「다시 보지 않기」는 이 브라우저에만 저장 (11/12 공지 #117과 같은 형식)
+var UPD_NOTICE = { id: 'upd-261203', until: '2026-12-13T00:00:00+09:00' };
+var UPD_ROWS = [   // 민경 2026-12-03 제공 표 그대로
+  ['B&amp;M·재고', '매출 추이', 'O', 'O', ''],
+  ['B&amp;M·재고', '목표선·진척 카드', 'O', 'O', '캐나다 평시 기준선 주 $21.0K, 전체 4Q $1.63M 진척(90.0%)'],
+  ['B&amp;M·재고', '권역 SpD·등급·매장 소진주수', 'O', 'O', ''],
+  ['B&amp;M·재고', '재고보유율·.COM 재고', 'O', 'O', ''],
+  ['B&amp;M·재고', '이상 징후 일부·기회손실', 'O', 'X', '품절 매장 수 원본 없음'],
+  ['SKU', '주·월 요약·추이·순위·구성·상세 표', 'O', 'O', ''],
+  ['SKU', '일 보기·주간 수량', 'O', 'X', '원본 없음'],
+  ['온라인매출·유입', '전체', 'O', 'O', ''],
+  ['퍼포먼스 광고', '전체', 'O', 'O', ''],
+  ['온사이트', '광고 성과', 'O', 'O', '캐나다 미집행'],
+  ['비용', 'KOL', 'O', '△', ''],
+  ['비용', '채널마케팅', 'O', 'X', '캐나다 원본 없음']
+];
+function showUpdNotice_() {
+  if (Date.now() >= Date.parse(UPD_NOTICE.until)) return;
+  try { if (localStorage.getItem('sephora_notice_hide') === UPD_NOTICE.id) return; } catch (e) {}
+  if (document.getElementById('updNotice')) return;
+  var d = document.createElement('div');
+  d.id = 'updNotice';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(29,40,71,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  var mk = function (v) { var c = v === 'O' ? '#16a34a' : v === 'X' ? '#dc2626' : v === '△' ? '#B27A00' : '#333'; return '<td style="text-align:center;font-weight:700;color:' + c + ';padding:6px 8px;border-bottom:1px solid #EBEBEF">' + v + '</td>'; };
+  var td = function (v, s) { return '<td style="padding:6px 8px;border-bottom:1px solid #EBEBEF;' + (s || '') + '">' + v + '</td>'; };
+  var th = function (v, s) { return '<th style="background:#F6F7FA;color:#1D2847;font-weight:700;padding:7px 8px;border-bottom:1px solid #DADDE5;text-align:' + (s || 'left') + ';white-space:nowrap">' + v + '</th>'; };
+  var tbl = '<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.5">'
+    + '<thead><tr>' + th('탭') + th('항목') + th('미국', 'center') + th('캐나다', 'center') + th('비고') + '</tr></thead><tbody>'
+    + UPD_ROWS.map(function (r) { return '<tr>' + td(r[0], 'white-space:nowrap;color:#555') + td(r[1]) + mk(r[2]) + mk(r[3]) + td(r[4], 'color:#666;font-size:11.5px') + '</tr>'; }).join('')
+    + '</tbody></table></div>';
+  d.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="updNoticeT" style="background:#fff;border-radius:12px;max-width:680px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;color:#333;word-break:keep-all">'
+    + '<div id="updNoticeT" style="background:#1D2847;color:#fff;padding:16px 22px;font-weight:700;font-size:16px">[업데이트 사항 공지]</div>'
+    + '<div style="padding:18px 22px 6px;overflow-y:auto">'
+    + '<p style="margin:0;font-size:14px;line-height:1.75">왼쪽 메뉴 <b>국가</b>(전체 · 미국 · 캐나다)에 따라 아래 화면이 나뉘어 보입니다.</p>'
+    + tbl
+    + '<p style="margin:10px 0 0;font-size:11.5px;color:#888">O = 국가별로 보임 · △ = 일부 · X = 미국만 (비고에 이유)</p>'
+    + '</div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px 18px">'
+    + '<button type="button" id="updNoticeHide" style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline">다시 보지 않기</button>'
+    + '<button type="button" id="updNoticeClose" style="background:#1D2847;color:#fff;border:none;border-radius:6px;padding:8px 26px;font-size:14px;cursor:pointer">확인</button>'
+    + '</div></div>';
+  document.body.appendChild(d);
+  function close() { d.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onKey);
+  d.addEventListener('click', function (e) { if (e.target === d) close(); });
+  document.getElementById('updNoticeClose').onclick = close;
+  document.getElementById('updNoticeHide').onclick = function () { try { localStorage.setItem('sephora_notice_hide', UPD_NOTICE.id); } catch (e) {} close(); };
+  document.getElementById('updNoticeClose').focus();
+}
 function onAuthSuccess(user) {
+  showUpdNotice_();
   document.getElementById('loginOverlay').style.display = 'none';
   document.getElementById('userNm').textContent = user.name;
   document.getElementById('userEm').textContent = user.email;
