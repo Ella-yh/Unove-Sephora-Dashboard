@@ -1400,7 +1400,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <div class="chart-card">
     <div class="chart-sec-title"><span>채널별 매출 추이 · 목표 기준선</span>
       <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <span class="legend"><span><i style="background:#1D2847"></i>B&amp;M</span><span><i style="background:#D9A89A"></i>.COM</span><span><i style="background:#3D85C6"></i>B&amp;M 비중</span></span>
+      <span class="legend" id="bmTrendLeg"><span><i style="background:#1D2847"></i>B&amp;M</span><span><i style="background:#D9A89A"></i>.COM</span><span><i style="background:#3D85C6"></i>B&amp;M 비중</span></span>
       <span><button class="btn" data-g="d">일</button><button class="btn on" data-g="w">주</button><button class="btn" data-g="m">월</button></span></span></div>
     <div id="chTrend"></div><div class="foot" id="trendFoot"></div>
   </div>
@@ -1728,11 +1728,13 @@ function drawTrend(g){
     perBar=D.mon_wks.map(w=>w*D.goal.wk_target);
     tipT=i=>D.months[i]+' ('+D.mon_wks[i]+'주'+(D.mon_full[i]?'':' · 부분')+')';
     foot='월별 · 주차 마감일 기준 집계. 빨간 눈금 = 해당 월 목표($96,154 × 그 달 주수). <b>2026-02는 런칭월이라 3주만 포함</b>(부분 구간).';}
+  let stacks=null;
   if(typeof window.ctyBmTrend_==='function'){const o=window.ctyBmTrend_(g,D);   // 국가 분리 6차 — 캐나다·전체면 막대를 바꾸고 목표선은 끈다
-    if(o){labels=o.labels;bm=o.bm;com=o.com;ref=null;perBar=null;band=null;tipT=o.tipT;foot=o.foot;
+    if(o){labels=o.labels;bm=o.bm;com=o.com;ref=null;perBar=null;band=null;tipT=o.tipT;foot=o.foot;stacks=o.stacks||null;   // 2026-12-03 국가별 막대(o.stacks)
       if(!labels.length){BMQ('chTrend').innerHTML='';BMQ('trendFoot').innerHTML=foot;return;}}}
+  if(typeof window.ctyBmTrendLeg_==='function')window.ctyBmTrendLeg_(stacks);   // 범례도 막대 구성에 맞춘다(미국이면 원래 범례)
   chart(BMQ('chTrend'),{labels:labels,H:248,W:820,pr:44,band:band,
-    stacks:[{name:'B&M',color:NAVY,data:bm},{name:'.COM',color:ROSE,data:com}],
+    stacks:stacks||[{name:'B&M',color:NAVY,data:bm},{name:'.COM',color:ROSE,data:com}],
     line:{name:'B&M 비중',color:CLICKS,data:bm.map((v,i)=>v==null?0:Math.max(0,Math.min(100,v/Math.max(1,v+com[i])*100))),min:0,max:100,fmt:v=>Math.round(v)+'%',tipF:v=>v.toFixed(1)+'%'},
     ref:ref,refLabel:refL,refPerBar:perBar,yFmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v),tipT:tipT,xTicks:ticks,negNote:'(반품)'});
   BMQ('trendFoot').innerHTML=foot+' <span style="color:#ddd">| 렌더 '+(performance.now()-t0).toFixed(0)+'ms</span>';}
@@ -5058,10 +5060,12 @@ window.ctyBmTrend_ = function(g, D) {
   var c = caData_(), ALL = CTY === 'ALL';
   var nf = function(v){ return '$' + Math.round(v).toLocaleString(); };
   var labels = [], bm = [], com = [], tipT = null, foot = '', miss = 0;
+  var uB = [], uC = [], cB = [], cC = [];   // 2026-12-03 국가별 막대용 — 미국 B&M·.COM / 캐나다 B&M·.COM
   var push = function(lb, ub, uc, cb, cc) {
     labels.push(lb);
-    if (cb == null) { bm.push(null); com.push(null); miss++; return; }
+    if (cb == null) { bm.push(null); com.push(null); uB.push(null); uC.push(null); cB.push(null); cC.push(null); miss++; return; }
     bm.push(ALL ? ub + cb : cb); com.push(ALL ? uc + cc : cc);
+    uB.push(ub); uC.push(uc); cB.push(cb); cC.push(cc);
   };
   if (!c) return { labels: [], bm: [], com: [], tipT: null, foot: '<span class="cty-na">' + CA_WHY.none + '</span>' };
   if (g === 'w') {
@@ -5096,8 +5100,21 @@ window.ctyBmTrend_ = function(g, D) {
   var tot = bm.map(function(v, i){ return v == null ? 0 : v + com[i]; }), last = tot.length - 1;
   if (tb && last >= 0) foot += '. 마지막 칸 ' + nf(tot[last]) + '.';
   foot += ' 목표선은 미국 $5M 목표 기준이라 ' + (ALL ? '전체' : '캐나다') + '에는 그리지 않습니다.';
-  if (ALL) foot += ' 막대 = 미국 + 캐나다 합' + (miss ? ' · 캐나다 자료가 없는 ' + miss + '칸은 비움(미국만 더하지 않음)' : '') + '.';
-  return { labels: labels, bm: bm, com: com, tipT: tipT, foot: foot };
+  if (ALL) foot += ' 막대 = 미국(아래 2칸) + 캐나다(위 2칸)를 나라별로 쌓음 · 「B&amp;M 비중」 선은 두 나라 합 기준' + (miss ? ' · 캐나다 자료가 없는 ' + miss + '칸은 비움(미국만 그리지 않음)' : '') + '.';
+  // 2026-12-03 민경 「B&M 매출 추이 그래프도 캐나다 나눠」 — 캐나다 = 갈색(다른 탭과 같은 CTY_CA_SHADE) · 전체 = 나라별 4칸
+  var stacks = ALL
+    ? [{ name: '미국 B&M', color: '#1D2847', data: uB }, { name: '미국 .COM', color: '#D9A89A', data: uC },
+       { name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }]
+    : [{ name: '캐나다 B&M', color: CTY_CA_SHADE.bam, data: cB }, { name: '캐나다 .COM', color: CTY_CA_SHADE.com, data: cC }];
+  return { labels: labels, bm: bm, com: com, tipT: tipT, foot: foot, stacks: stacks };
+};
+// 2026-12-03 B&M 매출 추이 범례 — stacks 가 없으면(미국) 원래 범례
+window.ctyBmTrendLeg_ = function(stacks) {
+  var lg = document.getElementById('bmTrendLeg'); if (!lg) return;
+  var it = function(c, t){ return '<span><i style="background:' + c + '"></i>' + t + '</span>'; };
+  var list = stacks ? stacks.map(function(s){ return it(s.color, s.name.replace('&', '&amp;')); })
+                    : [it('#1D2847', 'B&amp;M'), it('#D9A89A', '.COM')];
+  lg.innerHTML = list.join('') + it('#3D85C6', 'B&amp;M 비중');
 };
 // ⑬-2 B&M 「이상 징후」 — 미국이면 null. 캐나다는 SKU별 주간 재고가 없어 재고 판정 없이 매출 급변 2종만
 window.ctyBmSignals_ = function(sig, D, CW, PW) {
