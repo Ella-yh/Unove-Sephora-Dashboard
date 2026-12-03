@@ -4942,7 +4942,7 @@ function ctySkuKpiWk_(K, x, tag, naAll) {
   K[2][2] = '캐나다 주간 원본에 판매수량이 없어 미국만 계산합니다';
   var usSumD = x.DK.reduce(function(a, k){ return a + kv(x.sum(k), k); }, 0);
   K[3][1] = x.eok(usSumD + caSumD);
-  K[3][2] = '미국 ' + x.eok(usSumD) + ' + 캐나다 ' + x.eok(caSumD) + ' (' + caKeys[0] + '~' + L1c + ')' + shortNote;
+  K[3][2] = '미국 ' + x.eok(usSumD) + ' (' + x.DK[0] + '~' + x.DK[x.DK.length - 1] + ') + 캐나다 ' + x.eok(caSumD) + ' (' + caKeys[0] + '~' + L1c + ' · 자료 시작 W38)';
 }
 // 추이·순위·채널 구성 — 미국 차트를 그린 뒤 호출. 미국이면 아무것도 하지 않는다
 window.ctySkuCharts_ = function(o) {
@@ -4957,7 +4957,8 @@ window.ctySkuCharts_ = function(o) {
   else if (!cabmEnsure_(window._skuRedraw)) why = CABM.err ? '캐나다 재고 자료(Raw_CA_BM재고)를 읽지 못했습니다 — ' + CABM.err : '캐나다 주간 SKU 자료(Raw_CA_BM재고)를 불러오는 중입니다';
   if (why) {
     if (CA_) { ['sk_chTrend', 'sk_chRank', 'sk_chMix', 'sk_trendLeg'].forEach(function(id){ if ($(id)) $(id).innerHTML = ''; });
-               $('sk_chTrend').innerHTML = '<div class="foot">' + note(why) + '</div>'; if (foot) foot.innerHTML = ''; }
+               $('sk_chTrend').innerHTML = '<div class="foot">' + note(why) + '</div>'; if (foot) foot.innerHTML = '';
+               ['sk_trendTitle', 'sk_rankTitle', 'sk_mixTitle'].forEach(function(id){ if ($(id)) $(id).textContent = ({ sk_trendTitle:'SKU 구성 추이', sk_rankTitle:'SKU 순위', sk_mixTitle:'채널 구성' })[id] + ' · 캐나다 — 자료 없음'; }); }
     else if (foot) foot.innerHTML = (foot.innerHTML ? foot.innerHTML + ' · ' : '') + note('전체 — 미국 값만 표시: ' + why);
     return;
   }
