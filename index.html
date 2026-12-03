@@ -1411,18 +1411,20 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <span class="note">판정 기준: In-Stock 80% 미만 = 재고 부족 경보(원인별 분기) · 세포라 창고 여유 4주 미만 = 미리 경보 · 닷컴 실보유 2주 미만 = 닷컴 경보</span></div>
 <div class="two">
   <div class="chart-card">
-    <div class="chart-sec-title"><span>B&amp;M 재고보유율 (매출 가중 In-Stock%) <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div>
+    <div class="chart-sec-title"><span>B&amp;M 재고보유율 (매출 가중 In-Stock%) <span class="cty-badge us" id="bmInsBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div>
     <div id="chInstock"></div>
+    <div class="foot" id="chInstockFoot"></div>
   </div>
   <div class="chart-card">
-    <div class="chart-sec-title"><span>.COM 재고(On-Hand) · 매출 대비 <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
+    <div class="chart-sec-title"><span>.COM 재고(On-Hand) · 매출 대비 <span class="cty-badge us" id="bmComInvBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
       <span class="legend"><span><i style="background:#6aadd5"></i>재고(units)</span><span><i style="background:#D9A89A"></i>.COM 매출</span></span></div>
     <div id="chComInv"></div>
+    <div class="foot" id="chComInvFoot"></div>
   </div>
 </div>
 
 <div class="chart-card" style="margin-top:9px">
-  <div class="chart-sec-title"><span><span id="bmSkuTitle"></span> <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
+  <div class="chart-sec-title"><span><span id="bmSkuTitle"></span> <span class="cty-badge us" id="bmSkuBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
     <span><button class="btn on" id="btnTop">주요 SKU (B&amp;M 상위 6)</button><button class="btn" id="btnAll" style="margin-left:4px"></button></span></div>
   <div class="scroll"><table id="skuTbl">
     <colgroup><col style="width:13.5%"><col style="width:5.5%"><col style="width:3.5%"><col style="width:6%"><col style="width:5%"><col style="width:5.5%"><col style="width:6%"><col style="width:6.5%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5%"><col style="width:5.5%"><col style="width:4.5%"><col style="width:4.5%"><col style="width:5.5%"><col style="width:8%"><col style="width:8%"></colgroup>
@@ -1769,28 +1771,38 @@ BMQA('[data-g]').forEach(b=>b.addEventListener('click',()=>{
  if(typeof CTY!=='undefined'&&CTY==='ALL')BMQ('goalCard').insertAdjacentHTML('afterbegin','<div class="foot" style="margin:0 0 6px;color:#7B3F1D">$5M 목표는 미국 연 목표라 이 카드는 미국 값입니다 (캐나다 기준선은 국가 칩 「캐나다」).</div>');})();
 
 /* inventory */
-(function(){const host=BMQ('chInstock'),v=D.wk_instock,n=v.length,
-  H=200,pl=36,pr=12,pt=12,pb=24,W=Math.max(360,Math.round(host.getBoundingClientRect().width)||520),iw=W-pl-pr,ih=H-pt-pb,lo=65,hi=100;
- const X=i=>pl+iw*i/(n-1),Y=x=>pt+ih*(1-(x-lo)/(hi-lo));
+(function(){const host=BMQ('chInstock');
+ const CI=typeof window.ctyBmInstock_==='function'?window.ctyBmInstock_(D):null;   // 2026-12-03 국가 분리 8차 — 캐나다·전체 (미국이면 null → 원래 그림)
+ if(CI&&CI.why){host.innerHTML='<div class="cty-na" style="padding:80px 0;text-align:center">— '+CI.why+'</div>';return;}
+ const IW=CI?CI.weeks:D.inv_weeks,SER=CI?CI.ser.map(s=>Object.assign({},s,{color:s.ca&&CI.ser.length>1?ROSE:SPEND})):[{name:'',v:D.wk_instock,src:D.inv_src,color:SPEND}];
+ const n=IW.length,vals=[].concat(...SER.map(s=>s.v)).filter(x=>x!=null),mn=vals.length?Math.min(...vals):65,
+  H=200,pl=36,pr=12,pt=12,pb=24,W=Math.max(360,Math.round(host.getBoundingClientRect().width)||520),iw=W-pl-pr,ih=H-pt-pb,lo=Math.min(65,Math.floor((mn-2)/10)*10+5),hi=100;
+ const X=i=>pl+(n>1?iw*i/(n-1):iw/2),Y=x=>pt+ih*(1-(x-lo)/(hi-lo));
  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',height:H,style:'display:block'});
- const nb=D.inv_src.filter(s=>s==='bf').length;
- if(nb>0) svg.appendChild(el('rect',{x:pl,y:pt,width:iw*(nb-0.5)/(n-1),height:ih,fill:NAVY,opacity:.035}));
- [65,75,85,95,100].forEach(g=>{svg.appendChild(el('line',{x1:pl,x2:W-pr,y1:Y(g),y2:Y(g),stroke:GRID}));
+ const nb=(SER[0].src||[]).filter(s=>s==='bf').length;
+ if(nb>0&&n>1) svg.appendChild(el('rect',{x:pl,y:pt,width:iw*(nb-0.5)/(n-1),height:ih,fill:NAVY,opacity:.035}));
+ const GL=[];for(let g=lo;g<100;g+=10)GL.push(g);GL.push(100);
+ GL.forEach(g=>{svg.appendChild(el('line',{x1:pl,x2:W-pr,y1:Y(g),y2:Y(g),stroke:GRID}));
    svg.appendChild(txt(pl-5,Y(g)+3,g+'%',{'text-anchor':'end'}));});
  svg.appendChild(el('line',{x1:pl,x2:W-pr,y1:Y(80),y2:Y(80),stroke:RED,'stroke-width':1.4,'stroke-dasharray':'4 3'}));
  svg.appendChild(txt(W-pr-2,Y(80)+11,'경보선 80%',{'text-anchor':'end',fill:RED,'font-size':8.5,'font-weight':700,stroke:'#fff','stroke-width':3,'paint-order':'stroke'}));
- svg.appendChild(el('polyline',{points:v.map((x,i)=>X(i)+','+Y(x)).join(' '),fill:'none',stroke:SPEND,'stroke-width':2}));
- v.forEach((x,i)=>{const c=el('circle',{cx:X(i),cy:Y(x),r:2.6,fill:x<80?RED:GREEN});
-   c.addEventListener('mousemove',e=>ST(e,'<b>'+D.inv_weeks[i]+'</b><br>가중 In-Stock% '+x.toFixed(1)+'%'
+ SER.forEach(s=>{let seg=[];const flush=()=>{if(seg.length>1)svg.appendChild(el('polyline',{points:seg.join(' '),fill:'none',stroke:s.color,'stroke-width':2}));seg=[];};
+  s.v.forEach((x,i)=>{if(x==null)flush();else seg.push(X(i)+','+Y(x));});flush();
+  s.v.forEach((x,i)=>{if(x==null)return;const c=el('circle',{cx:X(i),cy:Y(x),r:2.6,fill:x<80?RED:GREEN});
+   c.addEventListener('mousemove',e=>ST(e,'<b>'+IW[i]+'</b><br>'+(s.name?s.name+' ':'')+'가중 In-Stock% '+x.toFixed(1)+'%'
      +(x<80?'<br><span style="color:#ff9a9a">경보선 80% 하회</span>':'')
-     +(D.inv_src[i]==='bf'?'<br><span style="color:#9fb0d6">주간 리포트 기반 재계산</span>':'')));
-   c.addEventListener('mouseleave',HT);svg.appendChild(c);});
- D.inv_weeks.forEach((w,i)=>{if(i%2===0||i===n-1)svg.appendChild(txt(X(i),H-7,w,{'text-anchor':'middle','font-size':8.5}));});
- host.innerHTML='';host.appendChild(svg);})();
-chart(BMQ('chComInv'),{labels:D.inv_weeks,H:200,W:520,pr:40,
- stacks:[{name:'.COM 재고',color:VISITS,data:D.wk_comoh}],
- line:{name:'.COM 매출',color:ROSE,data:D.wk_com_inv,fmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v)},
- yFmt:v=>Math.round(v/1000)+'K',tipF:v=>Math.round(v).toLocaleString()+' units',xTicks:8});
+     +(s.src&&s.src[i]==='bf'?'<br><span style="color:#9fb0d6">주간 리포트 기반 재계산</span>':'')));
+   c.addEventListener('mouseleave',HT);svg.appendChild(c);});});
+ IW.forEach((w,i)=>{if(i%2===0||i===n-1)svg.appendChild(txt(X(i),H-7,w,{'text-anchor':'middle','font-size':8.5}));});
+ host.innerHTML='';
+ if(SER.length>1)host.insertAdjacentHTML('beforeend','<div class="legend" style="font-size:9.5px;margin:0 0 2px">'+SER.map(s=>'<span style="margin-right:10px"><i style="display:inline-block;width:10px;height:2px;vertical-align:3px;margin-right:4px;background:'+s.color+'"></i>'+s.name+'</span>').join('')+'</div>');
+ host.appendChild(svg);})();
+{const CC=typeof window.ctyBmComInv_==='function'?window.ctyBmComInv_(D):null;   // 2026-12-03 국가 분리 8차 — 캐나다 = Raw_CA_BM재고 (미국·전체면 null → 원래 그림)
+ if(CC&&CC.why)BMQ('chComInv').innerHTML='<div class="cty-na" style="padding:80px 0;text-align:center">— '+CC.why+'</div>';
+ else chart(BMQ('chComInv'),{labels:CC?CC.weeks:D.inv_weeks,H:200,W:520,pr:40,
+ stacks:[{name:CC?'.COM 재고(AFS)':'.COM 재고',color:VISITS,data:CC?CC.coh:D.wk_comoh}],
+ line:{name:'.COM 매출',color:ROSE,data:CC?CC.com:D.wk_com_inv,fmt:v=>'$'+Math.round(v/1000)+'K',tipF:v=>usd(v)},
+ yFmt:v=>Math.round(v/1000)+'K',tipF:v=>Math.round(v).toLocaleString()+' units',xTicks:8});}
 
 /* SKU table */
 function renderSku(all){
@@ -2559,6 +2571,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
         '<li>\'주\' 단위 기간 선택 시, 마우스 오버하면 이벤트명/기간 표시 (*출처: <code>Raw_이벤트</code> 시트)</li></ul></span></div>'+
       '<div class="fn"><b>⑨</b><span>W24(7/12~18)는 세포라 원본 내 주간 시트와 일별 시트가 $19.60 차이(B&M만). 주·일 합계 불일치는 정상</span></div>'+
       '<div class="fn"><b>⑩</b><span>SKU별 재고(매장 재고 · 세포라 물류센터 실보유 · 발주잔량)는 <a href="javascript:void(0)" onclick="switchTab(\'bm\')" style="color:#1D2847;text-decoration:underline;cursor:pointer">[B&amp;M · 재고]</a> 탭의 「SKU별 재고 건전성」 표에서 확인하실 수 있습니다.</span></div>';
+    if(typeof window.ctySkuTable_==='function')window.ctySkuTable_({P:P,C:C,M:M,CUR:CUR,shown:shown,cf:cf,fxK:fxK,spark:spark,esc:esc,nf:nf,nmk:nmk});   // 2026-12-03 국가 분리 8차 — 캐나다·전체 SKU별 상세
     const w=PROV_W.length?['「'+PROV_W.join('·')+'는 주간 리포트」 원본 파일 수급 후, 데이터 교체 예정입니다.']:[];
     document.getElementById('sk_warnBox').innerHTML=w.join('<br><br>');
   }
@@ -4464,7 +4477,7 @@ var CTY = 'US';
 const CTY_WHY = {
   inflow: '아직 받지 못한 자료입니다 (세포라 포털 캐나다 쪽에 있음)',     // 유입·전환율
   ads:    '캐나다 KOL·채널마케팅 비용은 따로 없어 미국에 포함되어 있습니다 (캐나다 비용 = 광고 raw 캐나다 광고 + 장부 캐나다 브랜딩·매장 행사)',   // ⑯ 2026-11-12 (이전 「광고를 집행하지 않아」는 사실과 달라 고침)
-  stock:  '캐나다 원본은 SKU별 In-Stock%만 있어 매출 가중 재고보유율을 만들지 않습니다 (SKU별 값은 아래 캐나다 SKU별 재고 표)',      // 재고보유율 (2026-12-03 문구 수정 — Raw_CA_BM재고 연결)
+  stock:  '캐나다 재고 자료(Raw_CA_BM재고)가 없습니다',      // 재고보유율 (2026-12-03 8차 — 캐나다 가중 In-Stock% 계산으로 바뀌어 지금은 쓰지 않음)
   comInv: '미국 .COM 재고(.COM_OH)와 같은 기준의 캐나다 자료가 없습니다', // .COM 재고
   caDaily:'캐나다는 주 단위 자료만 있습니다 (일 보기 잠금)'
 };
@@ -4845,7 +4858,21 @@ window.ctyBmKpi_ = function(it, D, CW, PW) {
   var noBadge = function(i){ if (window._ctyBmNoBadge.indexOf(i) < 0) window._ctyBmNoBadge.push(i); };
   var lockI = function(i, why){ var x = it[i]; x.v = ctyNA_(); x.s = '<span class="cty-why">' + why + '</span>'; x.x = ''; x.d = 0; x.g = ['na', why]; noBadge(i); };
   it.forEach(function(x){ x.l = x.l + tag; });
-  lockI(3, CTY_WHY.stock);     // 재고보유율 — 캐나다·전체 모두
+  // 재고보유율 — 2026-12-03 캐나다 = Raw_CA_BM재고 매출 가중 In-Stock%(미국과 같은 식) · 전체 = 두 값 병기(SKU가 달라 합산 평균 안 만듦)
+  cabmEnsure_(cabmRedrawBm_);
+  var ispC = cabmIsp_(CW), ispP = cabmIsp_(PW);
+  if (ispC.v == null) lockI(3, ispC.why);
+  else if (CTY === 'CA') {
+    var x3 = it[3]; x3.v = ispC.v.toFixed(1) + '%'; x3.s = '매출 가중 · 경보선 80% · 캐나다 ' + ispC.n + '종';
+    if (ispP.v != null) { x3.d = ispC.v - ispP.v; x3.x = PW + ' ' + ispP.v.toFixed(1) + '%'; } else { x3.d = 0; x3.x = ''; noBadge(3); }
+    x3.g = ispC.v >= 80 ? ['ok', '경보선 80% 대비 +' + (ispC.v - 80).toFixed(1) + 'pp — 정상'] : ['bad', '경보선 80% 하회 (' + ispC.v.toFixed(1) + '%) — 재고 부족 경보'];
+  } else {
+    var usI = D.kpi.instock[0];
+    it[3].v = usI.toFixed(1) + '% <span style="color:#bbb;font-weight:400">/</span> ' + ispC.v.toFixed(1) + '%';
+    it[3].s = '미국 / 캐나다 · 매출 가중<br><span class="cty-why">두 나라 SKU가 달라 합산 평균을 만들지 않습니다</span>';
+    it[3].x = ''; it[3].d = 0; noBadge(3);
+    it[3].g = usI >= 80 && ispC.v >= 80 ? ['ok', '미국·캐나다 모두 경보선 80% 이상'] : ['bad', '경보선 80% 하회 — ' + (usI < 80 ? '미국 ' + usI.toFixed(1) + '% ' : '') + (ispC.v < 80 ? '캐나다 ' + ispC.v.toFixed(1) + '%' : '')];
+  }
   // .COM 재고 — 2026-12-03 Raw_CA_BM재고 .COM_OH(캐나다 원본 DotCA AFS) 그 주 합. 미국(On Hand)과 원본 정의가 달라 「전체」는 더하지 않고 나란히
   cabmEnsure_(cabmRedrawBm_);
   var cbC = cabmWeek_(CW), cbP = cabmWeek_(PW);
@@ -5350,11 +5377,11 @@ window.ctySkuDetail_ = function() {
   var tbl = document.getElementById('sk_tbl'), sec = document.getElementById('skCaSec'), note = document.getElementById('skDetCaNote');
   if (!tbl || !sec) return;
   var card = tbl.closest('.chart-card');
-  if (card) card.style.display = CTY === 'CA' ? 'none' : '';
+  if (card) card.style.display = '';   // 2026-12-03 8차 — 캐나다도 같은 표 형식(ctySkuTable_)으로 그린다
   if (note) {
     note.style.display = CTY === 'US' ? 'none' : '';
-    note.innerHTML = CTY === 'CA' ? '캐나다는 SKU 번호가 달라(@ 접두) 미국 표 대신 아래 「캐나다 주간 SKU」(Raw_CA_BM재고) · 「캐나다 월간 SKU」 표를 엽니다 (한 표로 합치지 않음 · 캐나다 SKU 일간 자료는 없음)'
-                                  : '전체 — 미국 표(위)와 캐나다 주간·월간 SKU 표(아래)를 함께 봅니다. 두 나라 SKU 번호가 달라 한 표로 합치지 않습니다';
+    note.innerHTML = CTY === 'CA' ? '캐나다 SKU(@ 접두)를 미국과 같은 표 형식으로 보여 줍니다 · 원본 그대로는 아래 「캐나다 주간 SKU」(Raw_CA_BM재고) · 「캐나다 월간 SKU」 표 (캐나다 SKU 일간 자료는 없음)'
+                                  : '전체 — 미국 SKU 아래에 캐나다 SKU(@ 접두)를 이어 붙였습니다. 두 나라 SKU 번호가 달라 한 행으로 합치지 않습니다';
   }
   if (CTY !== 'US') { if (!sec.open) { sec.dataset.ctyOpened = '1'; sec.open = true; } else ctySkuCaRender_(); }
   else if (sec.dataset.ctyOpened) { delete sec.dataset.ctyOpened; sec.open = false; }
@@ -5449,8 +5476,186 @@ function cabmWeek_(W) {
 function cabmRedrawBm_() {
   try { if (CTY !== 'US' && window.BMDATA && typeof window.refreshBM === 'function') window.refreshBM(true); } catch(e) { console.warn('[CABM] B&M', e); }
 }
+// ═══ 국가 분리 8차 (2026-12-03 민경 「캐나다 빠진 차트·표·카드 — 원본 있으면 US와 똑같이」) ═══════════════
+// ① B&M 「재고보유율」 차트·카드 ② B&M 「.COM 재고·매출 대비」 차트 ③ SKU 실매출 「SKU별 상세」 표 ④ B&M 「SKU별 재고 건전성」 배지
+// 원천 = Raw_CA_BM재고 (세포라 캐나다 VBS 주간 · W38~ · C$) 원본 값만. 원본에 없는 칸은 「—」·「자료 없음」+이유.
+// 캐나다 가중 In-Stock% = 미국 w_load.py 와 같은 식 — Σ(InStock% × B&M 매출) ÷ Σ B&M 매출, Active SKU Location Count > 0 인 SKU.
+//   캐나다 원본에 InStock%가 빈 행(DOTCA 닷컴 전용 · W38~W40 홀리데이 키트)은 곱할 값이 없어 뺀다.
+//   미국은 HydraCoat 1종을 빼고 계산(w_load.py INSTOCK_EXCLUDE · 미국 7/14 신규 출시)하지만, 캐나다는 뺄 근거가 없어 모두 넣는다.
+function cabmIsp_(W) {
+  var cb = cabmWeek_(W); if (!cb.rows) return { v:null, why:cb.why };
+  var num = 0, den = 0, n = 0;
+  cb.rows.forEach(function(o){ if (!(o.loc > 0) || o.isp == null || o.bm == null) return; num += o.isp * o.bm; den += o.bm; n++; });
+  if (!den) return { v:null, why: W + ' 주차 캐나다 원본에 가중할 B&M 매출이 없습니다' };
+  return { v: Math.round(num / den * 10000) / 100, n:n, why:'' };
+}
+var CA_ISP_FOOT = '캐나다 = Σ(InStock% × B&amp;M 매출) ÷ Σ B&amp;M 매출 · Active SKU Location Count &gt; 0 인 SKU (미국과 같은 식) · 원천 Raw_CA_BM재고(세포라 캐나다 VBS 주간)'
+  + ' · InStock%가 빈 행(닷컴 전용 등)은 제외 · 미국은 HydraCoat 1종을 빼고 계산하지만 캐나다는 빼지 않습니다';
+// ① 재고보유율 차트 — 미국이면 null(원래 그림). 캐나다 = 캐나다 선 하나 · 전체 = 미국·캐나다 선 2개(SKU·가중 매출이 달라 합치지 않음)
+window.ctyBmInstock_ = function(D) {
+  ctyBadgeSet_('bmInsBadge');
+  var foot = document.getElementById('chInstockFoot');
+  if (CTY === 'US') { if (foot) foot.innerHTML = ''; return null; }
+  if (!cabmEnsure_(cabmRedrawBm_)) {
+    var w0 = CABM.err ? '캐나다 재고 자료(Raw_CA_BM재고)를 읽지 못했습니다 — ' + CABM.err : '캐나다 재고 자료(Raw_CA_BM재고)를 불러오는 중입니다';
+    if (foot) foot.innerHTML = '';
+    if (CTY === 'CA') return { why: w0 };
+    if (foot) foot.innerHTML = '<span class="cty-na">— ' + w0 + ' · 미국 선만 표시</span>';
+    return null;
+  }
+  var caOf = function(w){ var r = cabmIsp_(w); return r.v; };
+  if (CTY === 'CA') {
+    if (foot) foot.innerHTML = CA_ISP_FOOT + ' · ' + cabmRange_() + '(그 전 주는 캐나다 원본 없음)';
+    return { weeks: CABM.weeks.slice(), ser: [{ name:'캐나다', ca:1, v: CABM.weeks.map(caOf) }] };
+  }
+  var byN = {}; CABM.weeks.forEach(function(w){ byN[cabmWn_(w)] = w; });
+  var caV = D.inv_weeks.map(function(w){ var cw = byN[cabmWn_(w)]; return cw ? caOf(cw) : null; });
+  if (foot) foot.innerHTML = '전체 — 두 나라 SKU·가중 매출이 달라 한 값으로 합치지 않고 선 2개로 나란히 그립니다 · ' + CA_ISP_FOOT + ' · 캐나다 ' + cabmRange_();
+  return { weeks: D.inv_weeks, ser: [{ name:'미국', v: D.wk_instock, src: D.inv_src }, { name:'캐나다', ca:1, v: caV }] };
+};
+// ② .COM 재고·매출 대비 — 캐나다 = 주별 Σ .COM_OH(캐나다 원본 DotCA AFS) 막대 + Σ .COM 매출(C$ → 달러) 선. 미국·전체면 null
+//   전체 = 미국 On Hand 와 캐나다 AFS 는 원본 정의가 달라 더하지 않는다 → 미국 그림 그대로 두고 배지·안내로 밝힌다
+window.ctyBmComInv_ = function(D) {
+  var b = document.getElementById('bmComInvBadge'), foot = document.getElementById('chComInvFoot');
+  ctyBadgeSet_('bmComInvBadge');
+  if (CTY === 'US') { if (foot) foot.innerHTML = ''; return null; }
+  if (CTY === 'ALL') {
+    if (b) { b.classList.add('us'); b.textContent = '미국 값 (합산 안 함)'; b.title = '미국 .COM 재고는 On Hand, 캐나다는 DotCA AFS — 원본 정의가 달라 더하지 않습니다. 캐나다는 국가 칩 「캐나다」에서 봅니다'; }
+    if (foot) foot.innerHTML = '<span class="cty-na">전체 — 미국 On Hand 와 캐나다 AFS(가용 재고)는 원본 정의가 달라 더하지 않습니다. 위 그래프는 미국 값이며, 캐나다는 국가 칩 「캐나다」에서 같은 그래프로 봅니다</span>';
+    return null;
+  }
+  if (!cabmEnsure_(cabmRedrawBm_)) {
+    if (foot) foot.innerHTML = '';
+    return { why: CABM.err ? '캐나다 재고 자료(Raw_CA_BM재고)를 읽지 못했습니다 — ' + CABM.err : '캐나다 재고 자료(Raw_CA_BM재고)를 불러오는 중입니다' };
+  }
+  var coh = [], com = [];
+  CABM.weeks.forEach(function(w){
+    var g = CABM.rows.filter(function(o){ return o.w === w; }), we = g[0].we, h = 0, c = 0;
+    g.forEach(function(o){ h += o.coh || 0; c += o.com || 0; });
+    coh.push(h); com.push(cabmUsd_(c, we));
+  });
+  if (foot) foot.innerHTML = '캐나다 — 막대 = .COM_OH(캐나다 원본 Inventory: DotCA AFS) 주별 합 · 선 = .COM 매출(원본 C$ × 1,000 ÷ 그 주 미국 환율) · 원천 Raw_CA_BM재고 ' + cabmRange_()
+    + ' · 미국 막대는 On Hand 라 원본 정의가 다릅니다';
+  return { weeks: CABM.weeks.slice(), coh: coh, com: com };
+};
+// ④ B&M 「SKU별 재고 건전성」(미국 표) 배지 — 전체에서도 이 표는 미국 값. 캐나다는 아래 「캐나다 SKU별 재고」 표
+function ctyBmSkuBadge_() {
+  var b = document.getElementById('bmSkuBadge'); if (!b) return;
+  b.classList.add('us');
+  b.textContent = CTY === 'US' ? '미국 기준' : '미국';
+  b.title = CTY === 'US' ? '미국 SKU 값입니다. 국가 칩 캐나다·전체에서는 캐나다 SKU별 재고 표가 함께 열립니다'
+                         : '이 표는 미국 SKU입니다. 캐나다는 바로 아래 「캐나다 SKU별 재고」 표 — 두 나라 SKU 번호가 달라 한 표로 합치지 않습니다';
+}
+// ③ SKU 실매출 「SKU별 상세」 표 — 미국 표를 그린 직후 호출. 캐나다 = 같은 열 구조로 캐나다 SKU 행 · 전체 = 미국 행 아래에 캐나다 행
+//   값 = caskPer_ (월 = Raw_CA_월간_SKU · 주 = Raw_CA_BM재고). 재고 신호등은 미국 sig·csig 와 같은 기준이며 캐나다 원본에 없는 값(소진주수·품절 매장)은 판정에 넣지 않는다
+window.ctySkuTable_ = function(x) {
+  if (CTY === 'US') return;
+  var tbl = document.getElementById('sk_tbl'); if (!tbl) return;
+  var tb = tbl.querySelector('tbody'); if (!tb) return;
+  var shown = x.shown, CA_ = CTY === 'CA', esc = x.esc;
+  var naC = '<span style="color:#c8c8ce">—</span>';
+  var fixed = function(a, b, c, d, e){ return '<td class="f" style="left:0px;text-align:center">' + a + '</td><td class="f" style="left:52px">' + b + '</td><td class="f" style="left:262px">' + c + '</td><td class="f" style="left:338px">' + d + '</td><td class="f" style="left:392px">' + e + '</td>'; };
+  var blanks = function(n, cls){ var h = ''; for (var i = 0; i < n; i++) h += '<td' + (cls ? ' class="' + cls + '"' : '') + '></td>'; return h; };
+  var tailBlank = '<td class="c-inv"></td><td class="c-inv"></td><td class="c-inv"></td><td class="c-sum"></td><td class="c-sum"></td><td class="c-ch"></td><td class="c-ch"></td><td class="c-ch"></td><td class="c-ch"></td>';
+  var msgRow = function(t){ return '<tr class="sumrow"><td class="f" style="left:0px"></td><td class="f" style="left:52px;white-space:normal;color:#B27A00;font-weight:600">' + t + '</td><td class="f" style="left:262px"></td><td class="f" style="left:338px"></td><td class="f" style="left:392px"></td>' + blanks(shown.length) + tailBlank + '</tr>'; };
+  var why = x.P === 'd' ? '캐나다 SKU 일간 원본이 없습니다' : (!cabmEnsure_(window._skuRedraw) && !CABM.err) ? caskWait_() : '';
+  var q = function(o){ return caskPer_({ P:x.P, M:o.M || x.M, C:o.C || x.C, CUR:o.CUR, fxR:x.fxK }); };
+  var RU = why ? null : q({ CUR:'U' }), RK = why ? null : q({ CUR:'K' });
+  var caKeys = RU ? caskKeys_(RU, shown) : [];
+  if (!why && !caKeys.length) why = '선택 구간에 캐나다 SKU 자료가 없습니다' + (x.M !== 's' && x.P === 'w' ? ' (주간 원본에 수량 열 없음)' : '') + (x.C !== 't' && x.P === 'm' ? ' (월간 SKU에는 채널 구분 없음)' : '');
+  var head = tbl.querySelectorAll('thead tr');
+  if (CA_ && head.length > 1) head[0].parentNode.removeChild(head[0]);   // 프로모션 행은 미국 Raw_이벤트 — 캐나다 보기에서는 뺀다
+  var sumUs = tb.querySelector('tr.sumrow:not(.subrow) td:nth-child(2)');
+  if (!CA_ && sumUs) sumUs.textContent = '미국 ' + sumUs.textContent;
+  if (why) { if (CA_) tb.innerHTML = msgRow('캐나다 — ' + why); else tb.insertAdjacentHTML('beforeend', msgRow('캐나다 — ' + why)); return; }
+  var L1 = caKeys[caKeys.length - 1], L0 = caKeys[caKeys.length - 2];
+  if (CA_) { var th0 = tbl.querySelector('thead tr:last-child th'); if (th0) th0.innerHTML = '순위<br><span style="font-weight:400;opacity:.8">' + esc(x.nmk(L1)) + '</span>'; }
+  var rankOf = function(k){ var m = {}; Object.keys(RU.per).map(function(s){ return [s, RU.per[s][k] || 0]; }).filter(function(r){ return r[1] > 0; })
+    .sort(function(a, b){ return b[1] - a[1]; }).forEach(function(r, i){ m[r[0]] = i + 1; }); return m; };
+  var RKn = rankOf(L1), RKp = L0 ? rankOf(L0) : {};
+  // 채널 합계 — 표시 구간이 모두 주간 VBS(채널 있음)일 때만. 월간 SKU 달(8~10월)이 끼면 원본에 채널이 없어 「—」
+  var chOK = x.M === 's' && caKeys.every(function(k){ return RU.src[k] === '주간 VBS'; });
+  var RbU = chOK ? q({ C:'b', CUR:'U' }) : null, RcU = chOK ? q({ C:'c', CUR:'U' }) : null, RbK = chOK ? q({ C:'b', CUR:'K' }) : null, RcK = chOK ? q({ C:'c', CUR:'K' }) : null;
+  var chWhy = x.M !== 's' ? '캐나다 수량은 월간 SKU뿐이며 채널 구분이 없습니다' : '월간 SKU 원본(Raw_CA_월간_SKU)에는 채널 구분이 없습니다';
+  var sumK = function(R, s){ if (!R || !R.per[s]) return 0; return caKeys.reduce(function(a, k){ return a + (R.per[s][k] || 0); }, 0); };
+  // 재고 신호등 기준 주 — 주 보기 = 순위 기준 주 · 월 보기 = 그 달 마지막 캐나다 주 · 없으면 캐나다 최신 주
+  var bw = (function(){
+    if (!CABM.rows || !CABM.weeks.length) return null;
+    if (x.P === 'w' && CABM.weeks.indexOf(L1) >= 0) return L1;
+    var inM = CABM.weeks.filter(function(w){ var r = CABM.rows.find(function(o){ return o.w === w; }); return r && caskMonOfWe_(r.we) === L1; });
+    return inM.length ? inM[inM.length - 1] : CABM.weeks[CABM.weeks.length - 1];
+  })();
+  var invOf = function(s){ return bw && CABM.rows ? CABM.rows.find(function(o){ return o.w === bw && o.sku === s; }) : null; };
+  var pOf = function(s){ if (!CABM.rows) return null; var r = CABM.rows.filter(function(o){ return o.sku === s && o.p != null; }); return r.length ? r[r.length - 1].p : null; };
+  var sigB = function(o){
+    if (!o) return ['sn', '재고 자료 없음 (' + (bw || '캐나다') + ')'];
+    if (o.ch === 'DOTCA') return ['sn', '닷컴 전용 — 매장 재고 없음'];
+    if (o.isp == null) return ['sn', bw + ' 캐나다 원본 InStock% 빈칸'];
+    var p = o.isp * 100, t = ' — ' + bw + ' In-Stock ' + p.toFixed(0) + '% · 매장재고 ' + (o.si == null ? '—' : o.si.toLocaleString()) + ' · 캐나다 원본에 품절 매장 수·미국식 소진주수가 없어 In-Stock%로만 판정';
+    return p < 80 ? ['sr', '재고 부족' + t] : p < 90 ? ['sy', '주의' + t] : ['sg', '양호' + t];
+  };
+  var sigC = function(o){
+    if (!o || o.coh == null) return ['sn', '닷컴 재고 자료 없음 (' + (bw || '캐나다') + ')'];
+    if (o.coh <= 0) return ['sr', '닷컴 재고 소진 — ' + bw + ' 보유 0 (캐나다 원본 DotCA AFS · 입고예정 자료 없음)'];
+    return ['sg', '닷컴 양호 — ' + bw + ' 보유 ' + o.coh.toLocaleString() + ' (캐나다 원본 DotCA AFS · 미국식 소진주수 없음)'];
+  };
+  var rows = Object.keys(RU.per).filter(function(s){ return caKeys.some(function(k){ return RU.per[s][k] != null; }); }).map(function(s){
+    var cells = shown.map(function(k){ return RU.per[s][k]; }), cellsK = shown.map(function(k){ return RK.per[s] ? RK.per[s][k] : undefined; });
+    var tt = sumK(RU, s), ttK = sumK(RK, s);
+    return { s:s, cells:cells, cellsK:cellsK, tt:tt, ttK:ttK, avg:tt / caKeys.length, avgK:ttK / caKeys.length,
+             bm: chOK ? sumK(RbU, s) : null, cm: chOK ? sumK(RcU, s) : null, bmK: chOK ? sumK(RbK, s) : null, cmK: chOK ? sumK(RcK, s) : null };
+  }).sort(function(a, b){ return b.tt - a.tt; });
+  var cf = x.cf, h = '';
+  if (!CA_) h += msgRow('캐나다 SKU (@ 접두 · 원천 ' + (x.P === 'm' ? 'Raw_CA_월간_SKU · Raw_CA_BM재고' : 'Raw_CA_BM재고') + ') — 미국 SKU와 번호가 달라 따로 둡니다');
+  rows.forEach(function(r){
+    var rk = RKn[r.s], rkp = RKp[r.s], rkTxt = '—';
+    if (rk) { rkTxt = '<span class="rk">' + rk + '</span>';
+      if (rkp) { var d = rkp - rk; rkTxt += d > 0 ? '<span class="rkd" style="color:#16a34a">▲' + d + '</span>' : d < 0 ? '<span class="rkd" style="color:#dc2626">▼' + (-d) + '</span>' : '<span class="rkd" style="color:#c8c8ce">–</span>'; }
+      else if (L0) rkTxt += '<span class="rkd" style="color:#c8a24a">NEW</span>'; }
+    var o = invOf(r.s), a = sigB(o), b2 = sigC(o), p = pOf(r.s), tc = (r.bm || 0) + (r.cm || 0);
+    h += '<tr>' + fixed(rkTxt, esc(RU.nm[r.s] || r.s) + (o && o.ch === 'DOTCA' ? '<span class="dotpill">🌐 .COM 전용</span>' : '') + (CA_ ? '' : ' <span style="color:#B27A00;font-size:9px;font-weight:700">[캐나다]</span>'),
+        esc(r.s), p == null ? '—' : '<span title="캐나다 원본 정가 (C$)">C$' + p + '</span>', x.spark(r.cells.map(function(v){ return v || 0; }), '#7D8AA5'))
+      + r.cells.map(function(v, i){ return v == null ? '<td class="na">—</td>' : '<td>' + cf(v, r.cellsK[i]) + '</td>'; }).join('')
+      + '<td class="c-inv" title="' + esc(a[1]) + '"><span class="sig ' + a[0] + '"></span></td>'
+      + '<td class="c-inv" title="' + esc(b2[1]) + '"><span class="sig ' + b2[0] + '"></span></td>'
+      + '<td class="c-inv" title="캐나다 원본에 품절 매장 수·재고 보유 매장 수가 없어 계산하지 않습니다">' + naC + '</td>'
+      + '<td class="c-sum">' + cf(r.tt, r.ttK) + '</td><td class="c-sum">' + cf(r.avg, r.avgK) + '</td>'
+      + (chOK ? '<td class="c-ch"' + (r.bm < 0 ? ' style="color:#dc2626"' : '') + '>' + cf(r.bm, r.bmK) + '</td><td class="c-ch">' + cf(r.cm, r.cmK) + '</td>'
+               + (r.bm < 0 || tc <= 0 ? '<td class="na c-ch" title="B&M 누계가 반품으로 음수라 비중을 계산하지 않습니다">—</td><td class="na c-ch">' + (o && o.ch === 'DOTCA' ? '.COM 전용' : '—') + '</td>'
+                                       : '<td class="c-ch">' + (r.bm / tc * 100).toFixed(0) + '%</td><td class="c-ch">' + (r.cm / tc * 100).toFixed(0) + '%</td>')
+             : '<td class="na c-ch" title="' + chWhy + '">—</td><td class="na c-ch" title="' + chWhy + '">—</td><td class="na c-ch" title="' + chWhy + '">—</td><td class="na c-ch" title="' + chWhy + '">—</td>')
+      + '</tr>';
+  });
+  var T = function(k){ return rows.reduce(function(a, r){ return a + (r[k] || 0); }, 0); };
+  var TB = T('bm'), TC = T('cm');
+  h += '<tr class="sumrow">' + fixed('', (CA_ ? '합계 ' : '캐나다 합계 ') + rows.length + '종', '', '', '')
+    + shown.map(function(k){ var t = caskSum_(RU, k); return t == null ? '<td class="na">—</td>' : '<td>' + cf(t, caskSum_(RK, k)) + '</td>'; }).join('')
+    + '<td class="c-inv"></td><td class="c-inv"></td><td class="c-inv">—</td>'
+    + '<td class="c-sum">' + cf(T('tt'), T('ttK')) + '</td><td class="c-sum">' + cf(T('avg'), T('avgK')) + '</td>'
+    + (chOK ? '<td class="c-ch">' + cf(TB, T('bmK')) + '</td><td class="c-ch">' + cf(TC, T('cmK')) + '</td><td class="c-ch">' + (TB > 0 && TB + TC > 0 ? (TB / (TB + TC) * 100).toFixed(0) + '%' : '—') + '</td><td class="c-ch">' + (TB > 0 && TB + TC > 0 ? (TC / (TB + TC) * 100).toFixed(0) + '%' : '—') + '</td>'
+            : '<td class="na c-ch">—</td><td class="na c-ch">—</td><td class="na c-ch">—</td><td class="na c-ch">—</td>') + '</tr>';
+  // 합계행 병기 — 미국 표와 같이 다른 지표(매출 ↔ 수량)를 한 줄 더. 캐나다 원본에 없는 칸은 「—」
+  var OM = x.M === 's' ? 'u' : 's', OU = q({ M:OM, CUR:'U' }), OK_ = OM === 's' ? q({ M:OM, CUR:'K' }) : null;
+  var ofm = function(v, vK){ return v == null ? '—' : (OM === 'u' ? x.nf(v) + '개' : (x.CUR === 'K' ? (vK / 1e6).toFixed(1) : Math.round(v).toLocaleString('ko-KR'))); };
+  var ov = shown.map(function(k){ return caskSum_(OU, k); }), ovK = shown.map(function(k){ return OK_ ? caskSum_(OK_, k) : null; });
+  var okI = ov.map(function(v, i){ return v == null ? -1 : i; }).filter(function(i){ return i >= 0; });
+  var gt = okI.reduce(function(a, i){ return a + ov[i]; }, 0), gtK = okI.reduce(function(a, i){ return a + (ovK[i] || 0); }, 0);
+  h += '<tr class="sumrow subrow">' + fixed('', OM === 'u' ? '판매수량' : '매출', '', '', '')
+    + ov.map(function(v, i){ return v == null ? '<td class="na">—</td>' : '<td>' + ofm(v, ovK[i]) + '</td>'; }).join('')
+    + '<td class="c-inv"></td><td class="c-inv"></td><td class="c-inv"></td>'
+    + '<td class="c-sum">' + (okI.length ? ofm(gt, gtK) : '—') + '</td><td class="c-sum">' + (okI.length ? ofm(gt / okI.length, gtK / okI.length) : '—') + '</td>'
+    + '<td class="c-ch"></td><td class="c-ch"></td><td class="c-ch"></td><td class="c-ch"></td></tr>';
+  if (CA_) tb.innerHTML = h; else tb.insertAdjacentHTML('beforeend', h);
+  var ft = document.getElementById('sk_tblFoot');
+  if (ft) ft.insertAdjacentHTML('afterbegin', '<div class="fn"><b>캐나다</b><span>' + (CA_ ? '캐나다 SKU(@ 접두)를 미국과 같은 표 형식으로 보여 줍니다' : '전체 — 미국 SKU 아래에 캐나다 SKU(@ 접두)를 이어 붙였습니다 (SKU 번호가 달라 한 행으로 합치지 않음)')
+    + '<ul><li>값 = ' + (x.P === 'm' ? '월간 SKU(Raw_CA_월간_SKU, 8~10월 · 채널 구분 없음) + 그 외 달은 주간 VBS(Raw_CA_BM재고)를 주 마감일 −3일 기준 달로 합산' : '주간 VBS(Raw_CA_BM재고, ' + cabmRange_() + ' · 수량 열 없음)')
+    + ' · 금액은 원본 C$ × 1,000(원화) ÷ 그 구간 미국 환율(달러) · 단가 = 캐나다 원본 정가 C$</li>'
+    + '<li>재고 신호등 = ' + (bw || '—') + ' 캐나다 원본 — B&amp;M은 In-Stock%(80%·90%), 닷컴은 보유 0 여부만 판정 (캐나다 원본에 미국식 소진주수·품절 매장 수가 없음)</li>'
+    + '<li>기회손실 = 품절 매장 수가 원본에 없어 「—」' + (chOK ? '' : ' · B&amp;M·.COM 합계·비중 = ' + chWhy + ' → 「—」') + '</li></ul></span></div>');
+};
 // ⑰ B&M 「캐나다 SKU별 재고」 카드 — 미국 SKU 표 바로 아래. 캐나다 = 미국 표를 숨기고 이 표만 · 전체 = 둘 다 · 미국 = 숨김
 window.ctyBmCaSku_ = function(D, CW) {
+  ctyBmSkuBadge_();   // 2026-12-03 8차
   var card = document.getElementById('bmCaSkuCard'), usTbl = document.getElementById('skuTbl');
   var usCard = usTbl && usTbl.closest('.chart-card');
   if (!card) return;
