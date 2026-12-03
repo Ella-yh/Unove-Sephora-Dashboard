@@ -4484,8 +4484,15 @@ const CTY_WHY = {
 const CTY_COLOR = { US:'#d97070', CA:'#7B3F1D' };   // 미국 = UNOVE 분홍(통합 탭 매출 막대) (2026-10-12 · 이전 파랑 #1D4ED8)
 const CTY_CA_SHADE = { total:'#7B3F1D', com:'#A8693A', bam:'#D4A373' };
 // 2026-12-03 민경 「평시 기준선 주 $21.0K(W32~W38 실매출 평균)」 — 캐나다 B&M 매출 추이·목표 카드 기준선. 사업팀 목표가 아니라 평시 실적 기준선.
-//   Raw_CA_일간 전체 매출(B&M+.COM, USD) W32~W38 7주 합 $147,219.77 ÷ 7 = $21,031 → $21.0K
-const CA_BASE_WK = 21000;
+//   Raw_CA_일간 전체 매출(B&M+.COM, USD) W32~W38 7주 합 $147,219.77 ÷ 7 = $21,031.40 (2026-12-03 검산) — 라벨은 $21.0K, 선은 반올림 없이 실제 평균
+//   값은 고정 숫자가 아니라 CADATA 주간 실매출에서 그때그때 계산한다(원본이 고쳐지면 같이 바뀜). 7주 중 하나라도 없으면 선을 그리지 않는다
+const CA_BASE_WKS = ['W32','W33','W34','W35','W36','W37','W38'];
+function caBaseWk_() {
+  var c = caData_(); if (!c || !c.wk) return null;
+  var r = CA_BASE_WKS.map(function(w){ return c.wk.find(function(x){ return x.w === w; }); });
+  if (r.some(function(x){ return !x; })) return null;
+  return r.reduce(function(a, x){ return a + x.bm + x.com; }, 0) / CA_BASE_WKS.length;
+}
 const CA_BASE_LBL = '평시 기준선 주 $21.0K(W32~W38 실매출 평균)';   // 「캐나다」 칩 막대 — 갈색 진하기로 채널 구분 (2026-10-12)
 const CA_ENTRY_WEEK = 'W28';   // 캐나다 진입 — 닷컴 첫 매출 W28 1,453.37 · 매장 첫 판매 W30 (MJ 2026-10-08)
 const CTY_ENTRY_LABEL = '캐나다 진입 (닷컴 W28 · 매장 W30)';
@@ -5259,10 +5266,12 @@ window.ctyBmTrend_ = function(g, D) {
   if (tb && last >= 0) foot += '. 마지막 칸 ' + nf(tot[last]) + '.';
   var ref = null, refL = '', perBar = null;
   if (ALL) foot += ' 목표선은 미국 $5M 목표 기준이라 전체에는 그리지 않습니다.';
-  else {   // 캐나다 평시 기준선 — 주 $21,000 · 일 = ÷7 · 월 = 주 × 그 달 캐나다 주 수
-    if (g === 'w') { ref = CA_BASE_WK; refL = CA_BASE_LBL; }
-    else if (g === 'd') { ref = Math.round(CA_BASE_WK / 7); refL = '평시 기준선 일 $' + ref.toLocaleString() + '(주 $21.0K ÷ 7)'; }
-    else perBar = monKeys.map(function(m){ return (caWk[m] || 0) * CA_BASE_WK; });
+  else if (caBaseWk_() == null) foot += ' 평시 기준선은 W32~W38 캐나다 실매출 7주가 모두 있어야 계산되어 이번에는 그리지 않습니다.';
+  else {   // 캐나다 평시 기준선 — 주 = W32~W38 평균 · 일 = ÷7 · 월 = 주 × 그 달 캐나다 주 수
+    var BASE = caBaseWk_();
+    if (g === 'w') { ref = BASE; refL = CA_BASE_LBL; }
+    else if (g === 'd') { ref = BASE / 7; refL = '평시 기준선 일 $' + Math.round(ref).toLocaleString() + '(주 $21.0K ÷ 7)'; }
+    else perBar = monKeys.map(function(m){ return (caWk[m] || 0) * BASE; });
     foot += ' 빨간 점선 = ' + CA_BASE_LBL + (g === 'd' ? ' — 일 = ÷7' : g === 'm' ? ' — 월 = 주 × 그 달 캐나다 주 수' : '') + ' · 사업팀 목표가 아닌 평시 실적 기준선입니다 (미국 $5M 목표선 대신).';
   }
   if (ALL) foot += ' 막대 = 미국(아래 2칸) + 캐나다(위 2칸)를 나라별로 쌓음 · 「B&amp;M 비중」 선은 두 나라 합 기준' + (miss ? ' · 캐나다 자료가 없는 ' + miss + '칸은 비움(미국만 그리지 않음)' : '') + '.';
@@ -5284,8 +5293,10 @@ window.ctyBmGoal_ = function() {
   var nf = function(v){ return '$' + Math.round(v).toLocaleString(); };
   var ei = c.weeks.indexOf(CA_ENTRY_WEEK), b32 = c.weeks.indexOf('W32');
   var rows = c.wk.filter(function(x){ return c.weeks.indexOf(x.w) >= b32; });   // 기준선 산출 시작 주(W32)부터
-  var last = c.wk[c.wk.length - 1], lt = last.bm + last.com, vel = lt / CA_BASE_WK * 100;
-  var over = rows.filter(function(x){ return x.bm + x.com >= CA_BASE_WK; }).length;
+  var BASE = caBaseWk_();
+  if (BASE == null) return head('캐나다 평시 기준선 대비', '') + '<div class="foot"><span class="cty-na">평시 기준선은 W32~W38 캐나다 실매출 7주가 모두 있어야 계산됩니다</span></div>';
+  var last = c.wk[c.wk.length - 1], lt = last.bm + last.com, vel = lt / BASE * 100;
+  var over = rows.filter(function(x){ return x.bm + x.com >= BASE; }).length;
   var cum = 0; c.wk.forEach(function(x){ if (c.weeks.indexOf(x.w) >= ei) cum += x.bm + x.com; });
   var base4 = c.wk.slice(-4), avg4 = base4.reduce(function(a, x){ return a + x.bm + x.com; }, 0) / base4.length;
   var BR = '#7B3F1D';
@@ -5293,7 +5304,7 @@ window.ctyBmGoal_ = function() {
    + '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">' + vel.toFixed(1) + '%</div>'
    + '<div style="font-size:8.5px;letter-spacing:.9px;text-transform:uppercase;color:#9ca3af">기준선 대비 ' + last.w + '</div></div>'
    + '<div class="gauge" style="margin-top:7px"><i style="width:' + Math.min(100, vel) + '%;background:' + BR + '"></i><div class="mark" style="left:100%"></div></div>'
-   + '<div style="display:flex;justify-content:space-between;font-size:8.5px;color:#9ca3af;margin-top:4px"><span>' + last.w + ' ' + nf(lt) + '</span><span style="color:#E0464B;font-weight:700">평시 기준선 ' + nf(CA_BASE_WK) + '/주</span></div>'
+   + '<div style="display:flex;justify-content:space-between;font-size:8.5px;color:#9ca3af;margin-top:4px"><span>' + last.w + ' ' + nf(lt) + '</span><span style="color:#E0464B;font-weight:700">평시 기준선 ' + nf(BASE) + '/주</span></div>'
    + '<div style="height:1px;background:#EBEBEF;margin:12px 0"></div>'
    + '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:24px;font-weight:700;color:#111827">' + over + ' / ' + rows.length + '주</div>'
    + '<div style="font-size:8.5px;letter-spacing:.9px;text-transform:uppercase;color:#9ca3af">W32 이후 기준선 이상</div></div>'
