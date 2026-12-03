@@ -1389,7 +1389,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
 
 <!-- ══ B&M 매출 및 재고 현황 탭 (2026-08-03 신설) ══════════════════════════ -->
 <div id="tabBm" style="display:none">
-<div class="cty-row" style="margin-bottom:4px;"><span class="cty-hint">국가(왼쪽 메뉴)는 주간 핵심 지표 · 매출 추이 · SKU별 재고(캐나다 표) · 이상 징후 · 매장별 실적에 적용 ($5M 목표 카드는 미국) · 「미국 기준」 표시가 붙은 차트·표는 국가와 무관하게 미국 값</span></div>
+<div class="cty-row" style="margin-bottom:4px;"><span class="cty-hint">국가(왼쪽 메뉴)는 주간 핵심 지표 · 매출 추이 · SKU별 재고(캐나다 표) · 이상 징후 · 권역 SpD · 등급 분포 · 매장별 실적(소진주수 포함)에 적용 ($5M 목표 카드는 미국) · 「미국 기준」 표시가 붙은 차트·표는 국가와 무관하게 미국 값</span></div>
 
 
 <div class="sec-hdr"><span class="bar"></span>주간 핵심 지표 <span style="font-weight:500;letter-spacing:0;text-transform:none;color:#9ca3af" id="bmKpiVs"></span></div>
@@ -1445,13 +1445,13 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <span class="note">매장당 주간 매출(SpD) = 권역 주간 매출 ÷ 판매 발생 매장 수</span></div>
 <div class="gRT">
   <div class="chart-card">
-    <div class="chart-sec-title"><span>권역별 매장당 주간 매출 (SpD) <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
+    <div class="chart-sec-title"><span>권역별 매장당 주간 매출 (SpD) <span class="cty-badge us" id="bmRegBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span>
       <span class="legend"><span><i style="background:#D8D8DC"></i><span id="bmLgPW"></span></span><span><i style="background:#1D2847"></i><span id="bmLgCW"></span></span></span></div>
     <div id="chRegion"></div>
     <div class="foot">막대에 마우스를 올리면 해당 주차 상세(매출·매장 수·재고)가 표시됩니다.</div>
   </div>
   <div class="chart-card">
-    <div class="chart-sec-title"><span>매장 등급 분포 <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span><span style="font-size:9px;color:#9ca3af">등급 클릭 → 상위 10개 매장</span></div>
+    <div class="chart-sec-title"><span>매장 등급 분포 <span class="cty-badge us" id="bmTierBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span><span style="font-size:9px;color:#9ca3af">등급 클릭 → 상위 10개 매장</span></div>
     <div id="chTier"></div><div id="tierPanel" style="margin-top:8px"></div>
   </div>
 </div>
@@ -1483,7 +1483,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   데이터 출처 — 매출·재고·매장 실적: 세포라 주간 리포트(Best Seller / Weekly Sales by Location) · 권역 매핑: 세포라 브랜드포털 Net Sales by Door(2026-07-27 추출본, 이후 접근 불가) · 전 구간(W1~) 세포라 원본 기준.<br>
   산출 기준 안내 — In-Stock% 가중평균은 <b>B&amp;M 상시 배치 10개 SKU 기준</b>으로 계산하며, 신규 입고 중인 SKU(현재 Hydracoat Hair Mist, 홀리데이 세트)는 주차 간 비교 일관성을 위해 평균에서 제외합니다. 신규 SKU의 평균 편입 시점에 대한 확정된 기준은 아직 없으며, 기존 운영 방식을 그대로 따르고 있습니다. 이 기준이 변경되면 과거 주차 수치도 함께 재계산이 필요합니다.<br>
   매장별 실적은 전 주차 세포라 원본(Weekly Sales by Location) 기준이며, 매장번호·판매수량·매장 재고·물류센터 재고가 모든 주차에 채워져 있습니다.<br>
-  누계·달성률·목표 속도는 세포라 주간 리포트의 YTD 값(회계연도 W1 시작 · <span id="bmWksDone"></span>주 경과)을 기준으로 합니다. 모든 차트가 첫 주(W1, 2/1~2/7)부터 전 구간을 표시합니다. W1은 매장 배치 전이라 B&M 매출 $105 · 활성 매장 4곳입니다. 누계·달성률·목표 속도와 「미국 기준」 표시가 붙은 차트는 미국 실적입니다. 캐나다는 맨 위 국가 칩으로 주간 핵심 지표 · SKU별 재고(캐나다 표, Raw_CA_BM재고 W38~) · 이상 징후 · 매장별 실적에서 볼 수 있습니다.
+  누계·달성률·목표 속도는 세포라 주간 리포트의 YTD 값(회계연도 W1 시작 · <span id="bmWksDone"></span>주 경과)을 기준으로 합니다. 모든 차트가 첫 주(W1, 2/1~2/7)부터 전 구간을 표시합니다. W1은 매장 배치 전이라 B&M 매출 $105 · 활성 매장 4곳입니다. 누계·달성률·목표 속도와 「미국 기준」 표시가 붙은 차트는 미국 실적입니다. 캐나다는 맨 위 국가 칩으로 주간 핵심 지표 · SKU별 재고(캐나다 표, Raw_CA_BM재고 W38~) · 이상 징후 · 권역 SpD · 등급 분포 · 매장별 실적(소진주수 포함)에서 볼 수 있습니다.
 </div>
 <div id="koBmSec"></div>
 </div>
@@ -1894,7 +1894,8 @@ BMQ('btnAll').onclick=function(){this.classList.add('on');BMQ('btnTop').classLis
   if(typeof window.ctyBmSignalsAfter_==='function')window.ctyBmSignalsAfter_(BMQ('signals'),sig);})();
 
 /* region */
-(function(){const R=D.regions,W=560,H=228,pl=38,pr=8,pt=12,pb=42,n=R.length,iw=W-pl-pr,ih=H-pt-pb;
+(function(){let R=D.regions;if(typeof window.ctyRegions_==='function'){const r=window.ctyRegions_(D);if(r)R=r;}   // 2026-12-03 캐나다·전체 권역
+ const W=560,H=228,pl=38,pr=8,pt=12,pb=42,n=R.length,iw=W-pl-pr,ih=H-pt-pb;
  const max=Math.max(...R.map(r=>r.spd25))*1.2,gw=iw/n,bw=Math.min(17,gw*0.34);
  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',height:H,style:'display:block'});
  const Y=v=>pt+ih*(1-v/max);
@@ -1906,34 +1907,37 @@ BMQ('btnAll').onclick=function(){this.classList.add('on');BMQ('btnTop').classLis
     +'<br>'+CW+' 대비 '+(d>=0?'▼':'▲')+Math.abs(d).toFixed(1)+'%<br><span style="color:#9fb0d6">전주 대비 증감은 '+CW+' 막대 기준</span>'));
   b24.addEventListener('mouseleave',HT);svg.appendChild(b24);
   const b=el('rect',{x:cx+1,y:Y(r.spd25),width:bw,height:pt+ih-Y(r.spd25),fill:NAVY,rx:1});
-  b.addEventListener('mousemove',e=>ST(e,'<b>'+r.region+' · '+CW+'</b><br>매장당 주간매출 $'+r.spd25.toFixed(1)+' ('+PW+' $'+r.spd24.toFixed(1)+', ▲'+d.toFixed(1)+'%)'
+  b.addEventListener('mousemove',e=>ST(e,'<b>'+r.region+' · '+CW+'</b><br>매장당 주간매출 $'+r.spd25.toFixed(1)+' ('+PW+' $'+r.spd24.toFixed(1)+', '+(d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'%)'
     +'<br>권역 매출 '+usd(r.sales25)+' · 판매매장 '+r.stores+'개<br>권역 매장 재고 '+usd(r.inv)));
   b.addEventListener('mouseleave',HT);svg.appendChild(b);
   svg.appendChild(txt(cx,Y(r.spd25)-4,'$'+r.spd25.toFixed(0),{'text-anchor':'middle',fill:'#333','font-size':9,'font-weight':700}));
   r.region.replace(' ','\n').split('\n').forEach((p,k)=>svg.appendChild(txt(cx,H-30+k*10,p,{'text-anchor':'middle',fill:'#333','font-size':8.5})));
-  svg.appendChild(txt(cx,H-8,'▲'+d.toFixed(0)+'%',{'text-anchor':'middle',fill:GREEN,'font-size':8}));});
- BMQ('chRegion').innerHTML='';BMQ('chRegion').appendChild(svg);})();
+  svg.appendChild(txt(cx,H-8,(d>=0?'▲':'▼')+Math.abs(d).toFixed(0)+'%',{'text-anchor':'middle',fill:d>=0?GREEN:RED,'font-size':8}));});   // 2026-12-03 하락이면 ▼·빨강 (이전엔 「▲-23%」로 표시)
+ BMQ('chRegion').innerHTML='';BMQ('chRegion').appendChild(svg);
+ if(typeof window.ctyRegionsFoot_==='function')window.ctyRegionsFoot_(BMQ('chRegion'));})();
 
 const ORDER=['Tier 1','Tier 2','Tier 3','Tier 4'],TCOL=[PINK,NAVY,'#B9C4D6','#E4E4E9'],TC={'Tier 1':'t1','Tier 2':'t2','Tier 3':'t3','Tier 4':'t4'};
-(function(){const T=D.tiers,tot=ORDER.reduce((a,k)=>a+(T[k]||0),0),bmT=D.stores.reduce((a,s)=>a+s[5],0);
+(function(){let TD={tiers:D.tiers,stores:D.stores,act:D.kpi.stores[0],bm:D.kpi.bm[0],note:''};
+ if(typeof window.ctyTiers_==='function'){const t=window.ctyTiers_(D);if(t)TD=t;}   // 2026-12-03 캐나다·전체 등급
+ const T=TD.tiers,tot=ORDER.reduce((a,k)=>a+(T[k]||0),0),bmT=TD.stores.reduce((a,s)=>a+s[5],0);
  const host=BMQ('chTier');
  host.innerHTML=ORDER.map((k,i)=>{const n=T[k]||0,pct=n/tot*100,
-   sh=D.stores.filter(s=>s[2]===k).reduce((a,s)=>a+s[5],0)/bmT*100;
+   sh=TD.stores.filter(s=>s[2]===k).reduce((a,s)=>a+s[5],0)/bmT*100;
    return '<div class="tierrow" data-tier="'+k+'"><span style="width:44px;flex:none"><span class="tier '+TC[k]+'">'+k+'</span></span>'
     +'<span style="flex:1;min-width:0"><span class="tierbar" style="display:block;width:'+Math.max(2,pct)+'%;background:'+TCOL[i]+'"></span></span>'
     +'<span style="width:38px;text-align:right;font-weight:700;color:#333;flex:none">'+n+'개</span>'
     +'<span style="width:70px;text-align:right;color:#9ca3af;font-size:9.5px;flex:none">매출 '+sh.toFixed(0)+'%</span></div>';}).join('')
   +'<div style="border-top:.5px solid #EBEBEF;margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-size:9.5px;color:#9ca3af">'
-  +'<span>판매 발생 매장</span><b style="color:'+NAVY+'">'+D.kpi.stores[0]+'개</b></div>'
-  +'<div style="display:flex;justify-content:space-between;font-size:9.5px;color:#9ca3af"><span>'+CW+' B&M 매출</span><b style="color:'+NAVY+'">'+usd(D.kpi.bm[0])+'</b></div>'
-  +'<div class="foot">표의 '+D.kpi.stores[0]+'개 매장 합계 '+usd(bmT)+' — 차액 '+usd(bmT-D.kpi.bm[0])+'는 판매 없이 반품만 발생한 매장의 음수분(목록 제외).</div>';
+  +'<span>판매 발생 매장</span><b style="color:'+NAVY+'">'+TD.act+'개</b></div>'
+  +'<div style="display:flex;justify-content:space-between;font-size:9.5px;color:#9ca3af"><span>'+CW+' B&M 매출</span><b style="color:'+NAVY+'">'+usd(TD.bm)+'</b></div>'
+  +'<div class="foot">표의 '+(TD.note?TD.stores.length:TD.act)+'개 매장 합계 '+usd(bmT)+' — 차액 '+usd(bmT-TD.bm)+'는 판매 없이 반품만 발생한 매장의 음수분(목록 제외).'+TD.note+'</div>';
  host.querySelectorAll('.tierrow').forEach(r=>r.addEventListener('click',()=>{
    const k=r.dataset.tier,was=r.classList.contains('on');
    host.querySelectorAll('.tierrow').forEach(x=>x.classList.remove('on'));
    const p=BMQ('tierPanel');
    if(was){p.innerHTML='';return;}
    r.classList.add('on');
-   const top=D.stores.filter(s=>s[2]===k).sort((a,b)=>b[4]-a[4]).slice(0,10);
+   const top=TD.stores.filter(s=>s[2]===k).sort((a,b)=>b[4]-a[4]).slice(0,10);
    p.innerHTML='<div style="border:.5px solid #EBEBEF;border-radius:3px;overflow:hidden">'
     +'<div style="background:#EEF2F9;padding:5px 9px;font-size:9.5px;font-weight:700;color:'+NAVY+'">'+k+' 상위 10개 매장 <span style="color:#9ca3af;font-weight:500">(최근 4주 주당 매출)</span></div>'
     +top.map((s,i)=>'<div style="display:flex;gap:7px;padding:4px 9px;font-size:10px;border-top:.5px solid #F3F3F6">'
@@ -2096,7 +2100,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
 <div id="sk_msg" style="display:none"></div>
 <div id="sk_tip"></div>
 <div class="wrap">
-<div class="cty-row" style="margin-bottom:8px;"><span class="cty-hint">국가(왼쪽 메뉴)는 최근 구간 요약에 적용 · 캐나다는 월간 자료(Raw_CA_월간_SKU)만 있음 · 「미국 기준」 차트·표는 국가와 무관</span></div>
+<div class="cty-row" style="margin-bottom:8px;"><span class="cty-hint">국가(왼쪽 메뉴)는 최근 구간 요약 · SKU 구성 추이 · 순위 · 채널 구성에 적용 · 캐나다는 「주」 = Raw_CA_BM재고(W38~, C$ 원본) · 「월」 요약 = Raw_CA_월간_SKU · 「미국 기준」 표는 국가와 무관</span></div>
 <div class="ctl">
  <div class="filter-row" style="flex:1">
   <div class="filter-block"><div class="filter-lbl">주기</div>
@@ -2131,11 +2135,11 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
 <div class="sec-hdr"><span class="bar"></span>최근 구간 요약 <span class="note" id="sk_kpiNote"></span></div>
 <div class="kpi-row" id="sk_kpiRow"></div>
 <div class="sec-hdr"><span class="bar"></span>SKU 구성 추이</div>
-<div class="chart-card"><div class="chart-sec-title"><span><span id="sk_trendTitle"></span> <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div>
+<div class="chart-card"><div class="chart-sec-title"><span><span id="sk_trendTitle"></span> <span class="cty-badge us" id="skTrendBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div>
 <div id="sk_chTrend"></div><div class="legend" id="sk_trendLeg"></div><div class="foot" id="sk_trendFoot"></div></div>
 <div class="two">
-  <div class="chart-card"><div class="chart-sec-title"><span><span id="sk_rankTitle"></span> <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div><div id="sk_chRank"></div></div>
-  <div class="chart-card"><div class="chart-sec-title"><span><span id="sk_mixTitle"></span> <span class="cty-badge us" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div><div id="sk_chMix"></div>
+  <div class="chart-card"><div class="chart-sec-title"><span><span id="sk_rankTitle"></span> <span class="cty-badge us" id="skRankBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div><div id="sk_chRank"></div></div>
+  <div class="chart-card"><div class="chart-sec-title"><span><span id="sk_mixTitle"></span> <span class="cty-badge us" id="skMixBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span></span></div><div id="sk_chMix"></div>
     <div class="legend"><span><i style="background:#1D2847"></i>B&amp;M</span><span><i style="background:#D9A89A"></i>.COM</span></div></div>
 </div>
 <div class="sec-hdr"><span class="bar"></span>SKU별 상세 <span class="cty-badge us" id="skDetBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span> <span class="note" id="sk_tblNote"></span>
@@ -2232,7 +2236,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
     return {keys,per};
   }
   function ticks(mx){if(mx<=0)return[0,1];const p=Math.pow(10,Math.floor(Math.log10(mx)));let s=mx/p>5?p*2:(mx/p>2?p:p/2);const o=[];for(let v=0;v<=mx*1.0001+s;v+=s)o.push(v);return o;}
-  function svgStack(keys,ds,fmt){
+  function svgStack(keys,ds,fmt,NA){   // NA = { 구간키: 안내 } — 자료가 없는 칸의 툴팁 (2026-12-03 캐나다 W38 이전)
     const Wd=1000,Ht=288,L=64,R=12,T=12,B=(P==='d'?52:40),iw=Wd-L-R,ih=Ht-T-B;
     const tot=keys.map((k,i)=>ds.reduce((x,d)=>x+(d.data[i]||0),0));
     const mx=Math.max(...tot,1),tk=ticks(mx),top=tk[tk.length-1];
@@ -2246,6 +2250,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
       let tip='<b>'+esc(P==='m'?(MLB[k]||k):k)+'</b><div class="r"><span>합계</span><span>'+tf(tot0)+'</span></div><hr style="border:0;border-top:1px solid rgba(255,255,255,.2);margin:5px 0">';
       ds.forEach(d=>{const v=d.data[i]||0;if(v<=0)return;
         tip+='<div class="r"><span><i style="background:'+d.color+'"></i>'+esc(d.label)+'</span><span>'+tf(v)+(tot0>0?'  <span style="opacity:.6">'+(v/tot0*100).toFixed(0)+'%</span>':'')+'</span></div>';});
+      if(NA&&NA[k])tip='<b>'+esc(P==='m'?(MLB[k]||k):k)+'</b><div class="r"><span>'+esc(NA[k])+'</span></div>';
       s+='<rect x="'+(L+iw/keys.length*i)+'" y="'+T+'" width="'+(iw/keys.length)+'" height="'+ih+'" fill="transparent" data-tip="'+encodeURIComponent(tip)+'"/>';
       // 일 보기 라벨 — 날짜가 많으면(전체 기간 259일 등) 세로 라벨이 겹치므로 약 40개만 남긴다 (2026-10-26)
       const ev=P==='d'?(keys.length>45?Math.ceil(keys.length/40):1):Math.ceil(keys.length/26);
@@ -2391,7 +2396,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
      [M==='s'?'평균 판매단가':'구간 합계',M==='s'?asp:nf(DK.reduce((x,k)=>x+sum(k),0))+'개',M==='s'?nmk(L1)+' 기준 · 매출 ÷ 판매수량':'완결 구간'],
      ['합계',M==='s'?eokx(DK.reduce((x,k)=>x+sum(k)*(CUR==='K'?fxK(k):1),0)):nf(DK.reduce((x,k)=>x+sum(k),0))+'개',
        (M==='s'?(CUR==='K'?'$'+nf(DK.reduce((x,k)=>x+sum(k),0)):eok(DK.reduce((x,k)=>x+sum(k)*fxK(k),0)))+'   ·   ':'')+DK[0]+' ~ '+nmk(DK[DK.length-1])+(OPEN.length?' (진행 중 포함)':'')]];
-    if(typeof window.ctySkuKpi_==='function')window.ctySkuKpi_(K,{P:P,C:C,M:M,DK:DK,keys:keys,v1:v1,v2:v2,L1:L1,L2:L2,act:act,SKA:SKA,per:per,sum:sum,nmk:nmk,wonf:wonx,nf:nf,eok:eokx,bd:bd,pct:pct,fxK:(CUR==='K'?fxK:function(){return 1;})});   // 국가 분리 2차 · wonf·eok 는 원화를 받는다(fxK 로 먼저 환산)
+    if(typeof window.ctySkuKpi_==='function')window.ctySkuKpi_(K,{CUR:CUR,fxR:fxK,wonf0:wonf,P:P,C:C,M:M,DK:DK,keys:keys,v1:v1,v2:v2,L1:L1,L2:L2,act:act,SKA:SKA,per:per,sum:sum,nmk:nmk,wonf:wonx,nf:nf,eok:eokx,bd:bd,pct:pct,fxK:(CUR==='K'?fxK:function(){return 1;})});   // 국가 분리 2차 · wonf·eok 는 원화를 받는다(fxK 로 먼저 환산)
     document.getElementById('sk_kpiRow').innerHTML=K.map(k=>'<div class="kpi"><div class="kpi-label">'+k[0]+'</div><div class="kpi-value">'+k[1]+'</div><div class="kpi-sub">'+k[2]+'</div></div>').join('');
     document.getElementById('sk_kpiNote').textContent=[OPEN.length?'진행 중인 '+(MLB[OPEN[0]]||OPEN[0])+'이 요약·순위·차트·평균에 모두 포함돼 있음':'',''].filter(Boolean).join(' · ');
     const tot={};act.forEach(s=>tot[s]=keys.reduce((x,k)=>x+((per[s]&&per[s][k])||0),0));
@@ -2418,6 +2423,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
     mix.sort((x,y)=>(y[1]+y[2])-(x[1]+x[2]));
     document.getElementById('sk_mixTitle').textContent=nmk(L1)+' 채널 구성 (상위 10)';
     document.getElementById('sk_chMix').innerHTML=svgBarH(mix.slice(0,10),fmt,[],true,L1);
+    if(typeof window.ctySkuCharts_==='function')window.ctySkuCharts_({P:P,C:C,M:M,CUR:CUR,keys:keys,L1:L1,fmt:fmt,uL:uL,nmk:nmk,ds:ds,rk:rk,rkAll:act.map(s=>[nmOf(s),cvk((per[s]&&per[s][L1])||0,L1)]).filter(r=>r[1]>0),mix:mix,PAL:PAL,ETC:ETC,svgStack:svgStack,svgBarH:svgBarH,esc:esc,act:act,SKA:SKA,per:per,cvk:cvk,nmOf:nmOf,fxR:fxK});   // 2026-12-03 캐나다·전체 추이·순위·구성
     // ── 표
     const shown=keys;
     // cf(달러, 원화) — 원화는 구간마다 그 구간 환율로 미리 환산해 넘긴다(여러 구간 합계는 구간별 원화의 합)
@@ -4888,7 +4894,44 @@ window.ctyBmKpiAfter_ = function(row) {
     if (b) b.style.display = 'none';
   });
 };
-// ⑤ SKU 실매출 「최근 구간 요약」 — 카드 목록(K)을 만든 직후 호출. 캐나다는 Raw_CA_월간_SKU(2608~)뿐이다
+// ═══ 2026-12-03 민경 「SKU 탭 요약·추이·순위·구성에 캐나다」 + 「데이터가 있다면 US랑 동일하게 그려져야돼」 ═══
+// 원칙 — 캐나다 원본에 값이 있으면 미국과 같은 차트·같은 집계로 그리고, 원본에 없는 칸만 빈칸(「자료 없음」).
+// 캐나다 SKU 원천 2개 (원본 값만):
+//   · 월 = Raw_CA_월간_SKU (CADATA.skuMonthly · 2608~ · USD · 매출·수량, 채널 구분 없음)
+//   · 주 = Raw_CA_BM재고 (CABM · 세포라 캐나다 VBS 주간 · W38~ · C$ · B&M·.COM·TTL 매출, 수량 열 없음)
+//   · 월 보기에서 월간 SKU가 없는 달(11월~)은 주간 값을 미국과 같은 규칙(주 마감일 −3일이 속한 달)으로 더한다.
+//     월간 SKU가 있는 달은 주간을 더하지 않는다(겹침 방지) → 그 달의 B&M·.COM 채널은 원본에 없으므로 빈칸
+//   · 일 = 캐나다 SKU 일간 원본 없음
+// 금액 환산 — 미국 차트와 같은 표시 통화: 원화 칩 = 그 구간 환율(fxK) · C$ = × 1,000(원화) · 달러 = 원화 ÷ 주 마감일 환율
+var CASK_NA = '캐나다 자료 없음';
+function caskCh_(C) { return C === 't' ? 'ttl' : C === 'b' ? 'bm' : 'com'; }
+function caskDisp_(cad, we, CUR) { return cad == null ? null : (CUR === 'K' ? cad * 1000 : cad * 1000 / fxRate(we)); }
+function caskMonOfWe_(we) { var e = new Date(we + 'T00:00:00'), wd = new Date(e.getTime() - 3 * 864e5); return wd.getFullYear() + '-' + String(wd.getMonth() + 1).padStart(2, '0'); }
+// q = { P, M, C, CUR, fxR(구간키→환율) } → { per:{sku:{k:v}}, nm:{sku:이름}, src:{k:'월간 SKU'|'주간 VBS'}, asp:{k:[USD 매출, 수량]} }
+function caskPer_(q) {
+  var per = {}, nm = {}, src = {}, asp = {}, c = caData_();
+  var add = function(s, k, v){ if (v == null) return; if (!per[s]) per[s] = {}; per[s][k] = (per[s][k] || 0) + v; };
+  if (q.P === 'd') return { per: per, nm: nm, src: src, asp: asp };
+  var mset = {};
+  if (q.P === 'm' && c && c.skuMonthly) c.skuMonthly.forEach(function(r){
+    var k = '20' + r.ym.slice(0, 2) + '-' + r.ym.slice(2, 4); mset[k] = 1; nm[r.sku] = r.n; src[k] = '월간 SKU';
+    var a = asp[k] || (asp[k] = [0, 0]); a[0] += r.sales || 0; a[1] += r.qty || 0;
+    if (q.C !== 't') return;   // 월간 SKU에는 채널 구분이 없다
+    add(r.sku, k, q.M === 's' ? (r.sales == null ? null : (q.CUR === 'K' ? r.sales * q.fxR(k) : r.sales)) : r.qty);
+  });
+  if (CABM.rows) CABM.rows.forEach(function(o){
+    var k = q.P === 'w' ? o.w : caskMonOfWe_(o.we);
+    if (q.P === 'm' && mset[k]) return;
+    nm[o.sku] = nm[o.sku] || o.n; src[k] = '주간 VBS';
+    if (q.M !== 's') return;   // 주간 원본에는 수량 열이 없다
+    add(o.sku, k, caskDisp_(o[caskCh_(q.C)], o.we, q.CUR));
+  });
+  return { per: per, nm: nm, src: src, asp: asp };
+}
+function caskKeys_(R, keys) { return keys.filter(function(k){ return Object.keys(R.per).some(function(s){ return R.per[s][k] != null; }); }); }
+function caskSum_(R, k) { var t = null; Object.keys(R.per).forEach(function(s){ var v = R.per[s][k]; if (v != null) t = (t || 0) + v; }); return t; }
+function caskWait_() { return CABM.err ? '캐나다 주간 SKU 자료(Raw_CA_BM재고)를 읽지 못했습니다 — ' + CABM.err : '캐나다 주간 SKU 자료(Raw_CA_BM재고)를 불러오는 중입니다'; }
+// ⑤ SKU 실매출 「최근 구간 요약」 — 카드 목록(K)을 만든 직후 호출
 window.ctySkuKpi_ = function(K, x) {
   if (CTY === 'US') return;
   var tag = CTY === 'CA' ? ' · 캐나다' : ' · 전체';
@@ -4896,70 +4939,112 @@ window.ctySkuKpi_ = function(K, x) {
   var naAll = function(why){ K.forEach(function(k){ k[1] = ctyNA_(); k[2] = '<span class="cty-why">' + why + '</span>'; }); };
   var c = caData_();
   if (!c) return naAll(CA_WHY.none);
-  if (x.P !== 'm') return naAll('캐나다 요약 카드는 주기 「월」에서 표시합니다 (캐나다 SKU 주간 매출은 아래 「캐나다 주간 SKU」 표)');
-  if (x.C !== 't') return naAll(CA_WHY.monCh + ' (채널 「통합」에서 표시)');
-  var byM = {}; (c.monthly || []).forEach(function(m){ byM[m.key] = m; });
-  var avail = Object.keys(byM).sort();
-  var availTxt = '캐나다 월간 자료 ' + avail.map(x.nmk).join('·');
-  var caKeys = x.DK.filter(function(k){ return byM[k]; });
-  if (!caKeys.length) return naAll('선택 구간에 캐나다 월간 자료가 없습니다 (' + availTxt + ')');
-  var sm = c.skuMonthly || [];
-  var keyOfYm = function(ym){ return '20' + ym.slice(0, 2) + '-' + ym.slice(2, 4); };
-  var caSkus = {}; sm.forEach(function(r){ caSkus[r.sku] = 1; });
-  var caSold = function(k){ var n = 0; sm.forEach(function(r){ if (keyOfYm(r.ym) === k && (x.M === 's' ? r.sales : r.qty) > 0) n++; }); return n; };
-  var qOf = function(k){ var m = byM[k]; return m ? (x.M === 's' ? m.sales : m.qty) : null; };
-  // 원화 — x.wonf·x.eok 는 원화를 받는다. 한 달 값은 그 달 환율(x.fxK), 여러 달 합계는 달마다 환산한 뒤 더한다
-  var kv = function(v, k){ return (x.M === 's' && v != null) ? v * x.fxK(k) : v; };
-  var fmtV = function(v, k){ return x.M === 's' ? x.wonf(kv(v, k)) : x.nf(v) + '개'; };    // 한 달(k) 값
-  var fmtS = function(v, vK){ return x.M === 's' ? x.wonf(vK) : x.nf(v) + '개'; };          // 여러 달 합계 (vK = 원화 합)
-  var skuNote = x.act.length < x.SKA.length ? ' · SKU 선택은 미국 SKU에만 적용' : '';
-  var caSum = caKeys.reduce(function(a, k){ return a + qOf(k); }, 0);
-  var caSumK = caKeys.reduce(function(a, k){ return a + kv(qOf(k), k); }, 0);
-  var shortNote = x.DK[x.DK.length - 1] > avail[avail.length - 1] ? ' · 캐나다는 ' + x.nmk(avail[avail.length - 1]) + '까지 반영' : '';
+  if (x.P === 'd') return CTY === 'CA' ? naAll('캐나다 SKU 일간 원본이 없습니다') : K.forEach(function(k){ k[2] += '<br><span class="cty-why">캐나다 SKU 일간 원본이 없어 미국 값만입니다</span>'; });
+  if (!cabmEnsure_(window._skuRedraw) && !CABM.err) return naAll(caskWait_());
+  var other = x.CUR === 'K' ? 'U' : 'K';
+  var R = caskPer_({ P: x.P, M: x.M, C: x.C, CUR: x.CUR, fxR: x.fxR }), R2 = caskPer_({ P: x.P, M: x.M, C: x.C, CUR: other, fxR: x.fxR });
+  var caKeys = caskKeys_(R, x.DK), allSku = Object.keys(R.nm).length;
+  var fmtV = function(v){ return x.M === 's' ? x.wonf(v) : x.nf(v) + '개'; };
+  var fmt2 = function(v){ return other === 'U' ? '$' + x.nf(v) : x.wonf0(v); };   // 반대 통화(보조 표기)
+  var nmk = x.nmk, pL = x.P === 'm' ? '월' : '주';
+  var why0 = x.M === 's' ? '' : (x.P === 'w' ? '캐나다 주간 원본(Raw_CA_BM재고)에는 수량 열이 없습니다' : '');
+  if (!caKeys.length) { var w0 = '선택 구간에 캐나다 ' + (x.P === 'm' ? '월간' : '주간') + ' SKU 자료가 없습니다' + (why0 ? ' — ' + why0 : '') + (x.C !== 't' && x.P === 'm' ? ' (월간 SKU에는 채널 구분 없음)' : '');
+    if (CTY === 'CA') return naAll(w0);
+    K.forEach(function(k){ k[2] += '<br><span class="cty-why">' + w0 + ' — 미국 값만</span>'; }); return; }
+  var sold = function(k){ return Object.keys(R.per).filter(function(s){ return (R.per[s][k] || 0) > 0; }).length; };
+  var aspOf = function(k){ var a = R.asp[k]; return (R.src[k] === '월간 SKU' && a && a[1] > 0) ? '$' + (a[0] / a[1]).toFixed(2) : null; };
+  var caSum = caKeys.reduce(function(a, k){ return a + caskSum_(R, k); }, 0), caSum2 = caKeys.reduce(function(a, k){ return a + caskSum_(R2, k); }, 0);
+  var rng = caKeys[0] === caKeys[caKeys.length - 1] ? nmk(caKeys[0]) : nmk(caKeys[0]) + ' ~ ' + nmk(caKeys[caKeys.length - 1]);
+  var cover = '캐나다 ' + rng + ' (' + caKeys.length + (x.P === 'm' ? '개월' : '주') + ')';
   if (CTY === 'CA') {
-    var L1 = caKeys[caKeys.length - 1], L2 = caKeys[caKeys.length - 2];
-    var v1 = qOf(L1), v2 = L2 ? qOf(L2) : null;
-    K[0] = ['최근 월 ' + (x.M === 's' ? '매출' : '판매수량') + tag, fmtV(v1, L1) + (v2 != null ? x.bd(x.pct(kv(v1, L1), kv(v2, L2))) : ''),
-            '<b style="color:#666">' + x.nmk(L1) + '</b>' + (L2 ? ' vs ' + x.nmk(L2) : '') + (x.M === 's' ? '   ·   $' + x.nf(v1) : '') +
-            '<br><span style="font-size:10px">' + availTxt + skuNote + '</span>'];
-    K[1] = ['판매 SKU' + tag, caSold(L1) + ' / ' + Object.keys(caSkus).length + '종', '캐나다 SKU(@ 접두) 중 ' + x.nmk(L1) + ' 실판매'];
-    K[2] = x.M === 's'
-      ? ['평균 판매단가' + tag, byM[L1].qty > 0 ? '$' + (byM[L1].sales / byM[L1].qty).toFixed(2) : '—', x.nmk(L1) + ' 기준 · 매출 ÷ 판매수량']
-      : ['구간 합계' + tag, x.nf(caSum) + '개', '캐나다 ' + caKeys.length + '개월'];
-    K[3] = ['합계' + tag, x.M === 's' ? x.eok(caSumK) : x.nf(caSum) + '개',
-            (x.M === 's' ? '$' + x.nf(caSum) + '   ·   ' : '') + x.nmk(caKeys[0]) + ' ~ ' + x.nmk(L1) + ' (캐나다 ' + caKeys.length + '개월)'];
+    var L1 = caKeys[caKeys.length - 1], L2 = caKeys[caKeys.length - 2], L3 = caKeys[caKeys.length - 3], L4 = caKeys[caKeys.length - 4];
+    var v = function(k){ return k ? caskSum_(R, k) : null; }, v1 = v(L1);
+    K[0] = ['최근 ' + pL + ' ' + (x.M === 's' ? '매출' : '판매수량') + tag, fmtV(v1) + (L2 ? x.bd(x.pct(v1, v(L2))) : ''),
+      '<b style="color:#666">' + nmk(L1) + '</b>' + (L2 ? ' vs ' + nmk(L2) : '') + (x.M === 's' ? '   ·   ' + fmt2(caskSum_(R2, L1)) : '') +
+      '<br><span style="font-size:10px">vs ' + (L3 ? nmk(L3) + ' ' + x.bd(x.pct(v1, v(L3)), 1) : '—') + '   vs ' + (L4 ? nmk(L4) + ' ' + x.bd(x.pct(v1, v(L4)), 1) : '—') + '</span>'];
+    K[1] = ['판매 SKU' + tag, sold(L1) + ' / ' + allSku + '종', '캐나다 SKU(@ 접두) 중 해당 구간 실판매 · SKU 선택은 미국 SKU에만 적용'];
+    if (x.M === 's') { var ap = aspOf(L1);
+      K[2] = ['평균 판매단가' + tag, ap || ctyNA_(), ap ? nmk(L1) + ' 기준 · 매출 ÷ 판매수량 (월간 SKU)' : '<span class="cty-why">' + nmk(L1) + ' 원본(주간 VBS)에 판매수량이 없습니다</span>']; }
+    else K[2] = ['구간 합계' + tag, x.nf(caSum) + '개', cover];
+    K[3] = ['합계' + tag, x.M === 's' ? x.eok(caSum) : x.nf(caSum) + '개', (x.M === 's' ? fmt2(caSum2) + '   ·   ' : '') + cover];
     return;
   }
-  // 「전체」 — 합계·수량은 더하고, 판매 SKU·평균 판매단가는 국가별 병기(국가를 넘는 평균을 만들지 않는다)
-  var ca1 = qOf(x.L1);
-  if (ca1 == null) { K[0][1] = ctyNA_(); K[0][2] = '<span class="cty-why">' + x.nmk(x.L1) + '의 캐나다 월간 자료가 없습니다 (' + availTxt + ')</span>'; }
+  // 「전체」 — 같은 구간끼리 미국 + 캐나다. 판매 SKU·평균 판매단가는 나라별 병기(국가를 넘는 평균은 만들지 않음)
+  var kvU = function(v, k){ return v == null ? null : (x.M === 's' && x.CUR === 'K' ? v * x.fxR(k) : v); };
+  var ca1 = caskSum_(R, x.L1);
+  if (ca1 == null) K[0][2] += '<br><span class="cty-why">' + nmk(x.L1) + ' 캐나다 자료 없음 — 미국 값만</span>';
   else {
-    var t1 = x.v1 + ca1, ca2 = x.L2 ? qOf(x.L2) : null, t2 = (ca2 != null && x.v2 != null) ? x.v2 + ca2 : null;
-    K[0][1] = fmtV(t1, x.L1) + (t2 != null ? x.bd(x.pct(kv(t1, x.L1), kv(t2, x.L2))) : '');
-    K[0][2] = '<b style="color:#666">' + x.nmk(x.L1) + '</b> · 미국 ' + fmtV(x.v1, x.L1) + ' + 캐나다 ' + fmtV(ca1, x.L1);
+    var t1 = kvU(x.v1, x.L1) + ca1, ca2 = x.L2 ? caskSum_(R, x.L2) : null, t2 = (ca2 != null && x.v2 != null) ? kvU(x.v2, x.L2) + ca2 : null;
+    K[0][1] = fmtV(t1) + (t2 != null ? x.bd(x.pct(t1, t2)) : '');
+    K[0][2] = '<b style="color:#666">' + nmk(x.L1) + '</b> · 미국 ' + fmtV(kvU(x.v1, x.L1)) + ' + 캐나다 ' + fmtV(ca1);
   }
   var L1c = caKeys[caKeys.length - 1];
-  K[1][1] = '미국 ' + K[1][1] + ' · 캐나다 ' + caSold(L1c) + ' / ' + Object.keys(caSkus).length + '종';
-  K[1][2] = '두 나라 SKU 번호가 달라 따로 셉니다 (캐나다 ' + x.nmk(L1c) + ')';
-  var usSum = x.DK.reduce(function(a, k){ return a + x.sum(k); }, 0);
-  var usSumK = x.DK.reduce(function(a, k){ return a + kv(x.sum(k), k); }, 0);
-  if (x.M === 's') {
-    K[2][1] = '미국 ' + K[2][1] + ' · 캐나다 ' + (byM[L1c].qty > 0 ? '$' + (byM[L1c].sales / byM[L1c].qty).toFixed(2) : '—');
-    K[2][2] = '국가를 넘는 평균은 만들지 않습니다 (캐나다 ' + x.nmk(L1c) + ')';
-  } else {
-    K[2][1] = x.nf(usSum + caSum) + '개';
-    K[2][2] = '미국 ' + x.nf(usSum) + ' + 캐나다 ' + x.nf(caSum) + '개' + shortNote;
+  K[1][1] = '미국 ' + K[1][1] + ' · 캐나다 ' + sold(L1c) + ' / ' + allSku + '종';
+  K[1][2] = '두 나라 SKU 번호가 달라 따로 셉니다 (캐나다 ' + nmk(L1c) + ')';
+  var usSum = x.DK.reduce(function(a, k){ return a + kvU(x.sum(k), k); }, 0);
+  if (x.M === 's') { var ap2 = aspOf(L1c); K[2][1] = '미국 ' + K[2][1] + ' · 캐나다 ' + (ap2 || '—'); K[2][2] = '국가를 넘는 평균은 만들지 않습니다 (캐나다 ' + nmk(L1c) + (ap2 ? '' : ' · 원본에 판매수량 없음') + ')'; }
+  else { K[2][1] = x.nf(usSum + caSum) + '개'; K[2][2] = '미국 ' + x.nf(usSum) + ' + ' + cover; }
+  K[3][1] = x.M === 's' ? x.eok(usSum + caSum) : x.nf(usSum + caSum) + '개';
+  K[3][2] = '미국 ' + (x.M === 's' ? x.eok(usSum) : x.nf(usSum) + '개') + ' (' + nmk(x.DK[0]) + ' ~ ' + nmk(x.DK[x.DK.length - 1]) + ') + ' + (x.M === 's' ? x.eok(caSum) : x.nf(caSum) + '개') + ' ' + cover;
+};
+// 추이·순위·채널 구성 — 미국 차트를 그린 뒤 호출해 같은 그림 함수(svgStack·svgBarH)로 다시 그린다. 미국이면 아무것도 하지 않는다
+window.ctySkuCharts_ = function(o) {
+  ['skTrendBadge', 'skRankBadge', 'skMixBadge'].forEach(ctyBadgeSet_);
+  if (CTY === 'US') return;
+  var $ = function(id){ return document.getElementById(id); }, CA_ = CTY === 'CA', foot = $('sk_trendFoot');
+  var note = function(t){ return '<span class="cty-na">' + t + '</span>'; };
+  var why = o.P === 'd' ? '캐나다 SKU 일간 원본이 없습니다' : (!cabmEnsure_(window._skuRedraw) && !CABM.err) ? caskWait_() : '';
+  var R = why ? null : caskPer_({ P: o.P, M: o.M, C: o.C, CUR: o.CUR, fxR: o.fxR });
+  var has = {}; if (R) caskKeys_(R, o.keys).forEach(function(k){ has[k] = 1; });
+  if (!why && !Object.keys(has).length) why = '선택 구간에 캐나다 SKU 자료가 없습니다' + (o.M !== 's' && o.P === 'w' ? ' (주간 원본에 수량 열 없음)' : '') + (o.C !== 't' && o.P === 'm' ? ' (월간 SKU에는 채널 구분 없음)' : '');
+  if (why) {
+    if (CA_) { ['sk_chRank', 'sk_chMix', 'sk_trendLeg'].forEach(function(id){ if ($(id)) $(id).innerHTML = ''; });
+      $('sk_chTrend').innerHTML = '<div class="foot">' + note(why) + '</div>'; if (foot) foot.innerHTML = '';
+      ['sk_trendTitle', 'sk_rankTitle', 'sk_mixTitle'].forEach(function(id){ if ($(id)) $(id).textContent = $(id).textContent + ' · 캐나다 — 자료 없음'; }); }
+    else if (foot) foot.innerHTML = (foot.innerHTML ? foot.innerHTML + ' · ' : '') + note('전체 — 미국 값만: ' + why);
+    return;
   }
-  K[3][1] = x.M === 's' ? x.eok(usSumK + caSumK) : x.nf(usSum + caSum) + '개';
-  K[3][2] = '미국 ' + fmtS(usSum, usSumK) + ' + 캐나다 ' + fmtS(caSum, caSumK) + ' (' + caKeys.map(x.nmk).join('·') + ')' + shortNote;
+  // 미국 SKU 값(같은 표시 통화) + 캐나다 SKU 값 → 미국 draw() 와 같은 규칙(전 구간 합 상위 8 + 기타)
+  var series = [];   // { label, data[] }
+  if (!CA_) o.act.forEach(function(s){ series.push({ label: '[미국] ' + o.nmOf(s), data: o.keys.map(function(k){ return o.cvk((o.per[s] && o.per[s][k]) || 0, k); }) }); });
+  Object.keys(R.per).forEach(function(s){ series.push({ label: (CA_ ? '' : '[캐나다] ') + R.nm[s], data: o.keys.map(function(k){ return R.per[s][k] != null ? R.per[s][k] : (has[k] ? 0 : null); }) }); });
+  series.forEach(function(sr){ sr.tot = sr.data.reduce(function(a, v){ return a + (v || 0); }, 0); });
+  var top = series.slice().sort(function(a, b){ return b.tot - a.tot; }).filter(function(sr){ return sr.tot !== 0; }).slice(0, 8);
+  var rest = series.filter(function(sr){ return top.indexOf(sr) < 0; });
+  var ds = top.map(function(sr, i){ return { label: sr.label, color: o.PAL[i], data: sr.data }; });
+  var etc = o.keys.map(function(k, i){ return rest.reduce(function(a, sr){ return a + (sr.data[i] || 0); }, 0); });
+  if (etc.some(function(v){ return v > 0; })) ds.push({ label: '기타 ' + rest.length + '종', color: o.ETC, data: etc });
+  var NA = {}; if (CA_) o.keys.forEach(function(k){ if (!has[k]) NA[k] = CASK_NA; });
+  $('sk_trendTitle').textContent = $('sk_trendTitle').textContent.replace(/\s+\(SKU \d+종 선택\)$/, '') + ' · ' + (CA_ ? '캐나다' : '전체');
+  $('sk_chTrend').innerHTML = o.svgStack(o.keys, ds, o.fmt, NA);
+  $('sk_trendLeg').innerHTML = ds.map(function(d){ return '<span><i style="background:' + d.color + '"></i>' + o.esc(d.label) + '</span>'; }).join('');
+  var srcs = {}; Object.keys(has).forEach(function(k){ srcs[R.src[k]] = (srcs[R.src[k]] || []).concat(o.nmk(k)); });
+  var srcTxt = Object.keys(srcs).map(function(s){ return (s === '월간 SKU' ? 'Raw_CA_월간_SKU(USD)' : 'Raw_CA_BM재고(C$)') + ' ' + srcs[s][0] + (srcs[s].length > 1 ? '~' + srcs[s][srcs[s].length - 1] : ''); }).join(' · ');
+  if (foot) foot.innerHTML = ((!CA_ && foot.innerHTML) ? foot.innerHTML + '<br>' : '') + '캐나다 = ' + srcTxt + ' · 자료가 없는 구간은 ' + (CA_ ? '빈칸' : '미국만') + ' · SKU 선택은 미국 SKU에만 적용';
+  // 순위 — 최근 구간 · 채널 구성 — 같은 구간 B&M·.COM. 캐나다 단독이면 요약 카드와 같이 캐나다 자료가 있는 마지막 구간
+  var hk = o.keys.filter(function(k){ return has[k]; }), L1 = CA_ ? hk[hk.length - 1] : o.L1;
+  if (!has[L1] && CA_) { $('sk_chRank').innerHTML = '<div class="foot">' + note(o.nmk(L1) + ' — ' + CASK_NA) + '</div>'; $('sk_chMix').innerHTML = $('sk_chRank').innerHTML; return; }
+  var caRk = Object.keys(R.per).map(function(s){ return [(CA_ ? '' : '[캐나다] ') + R.nm[s], R.per[s][L1] || 0]; }).filter(function(r){ return r[1] > 0; });
+  var rk = (CA_ ? caRk : o.rkAll.map(function(r){ return ['[미국] ' + r[0], r[1]]; }).concat(caRk)).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 12);
+  $('sk_rankTitle').textContent = o.nmk(L1) + ' SKU 순위 (상위 12) · ' + (CA_ ? '캐나다' : '전체');
+  $('sk_chRank').innerHTML = o.svgBarH(rk, o.fmt, rk.map(function(r, i){ return i < 8 ? o.PAL[i] : o.ETC; }), false, L1);
+  var Rb = caskPer_({ P: o.P, M: o.M, C: 'b', CUR: o.CUR, fxR: o.fxR }), Rc = caskPer_({ P: o.P, M: o.M, C: 'c', CUR: o.CUR, fxR: o.fxR });
+  var caMix = Object.keys(R.nm).map(function(s){ var b = (Rb.per[s] && Rb.per[s][L1]) || 0, cc = (Rc.per[s] && Rc.per[s][L1]) || 0; return [(CA_ ? '' : '[캐나다] ') + R.nm[s], b, cc]; })
+    .filter(function(r){ return r[1] > 0 || r[2] > 0; });
+  var mix = (CA_ ? caMix : o.mix.map(function(r){ return ['[미국] ' + r[0], r[1], r[2]]; }).concat(caMix)).sort(function(a, b){ return (b[1] + b[2]) - (a[1] + a[2]); });
+  $('sk_mixTitle').textContent = o.nmk(L1) + ' 채널 구성 (상위 10) · ' + (CA_ ? '캐나다' : '전체');
+  $('sk_chMix').innerHTML = (CA_ && !caMix.length) ? '<div class="foot">' + note(o.nmk(L1) + ' 캐나다 원본(' + (R.src[L1] === '월간 SKU' ? '월간 SKU' : '주간 VBS') + ')에 B&M·.COM 채널 구분이 없습니다') + '</div>'
+    : o.svgBarH(mix.slice(0, 10), o.fmt, [], true, L1) + ((!CA_ && !caMix.length) ? '<div class="foot">' + note(o.nmk(L1) + ' 캐나다는 채널 구분이 없어 미국만') + '</div>' : '');
 };
 // ═══ 국가 분리 3차 (2026-10-08) — B&M 매장별 표에 캐나다 매장 · 권역 버튼 ═══════════════
-// ⑥ ctyStoreRows_ / ctyStoreAfter_ — 매장별 표(renderStores)만 국가를 따른다. 위의 등급 분포·권역 차트는 「미국 기준」 그대로
+// ⑥ ctyStoreRows_ / ctyStoreAfter_ — 매장별 표(renderStores)가 국가를 따른다. 등급 분포·권역 차트는 2026-12-03부터 ctyRegions_·ctyTiers_ 로 국가를 따른다
 // 캐나다 매장 행은 미국 행(Code.gs parseBM_ 의 stores)과 같은 11칸 구조로 만든다:
 //   [매장명, 권역, 등급, 추이(D.weeks 축), 최근4주 주당, 금주, 전주, 매장재고, WOS, 증감표시, 지역 설명]
 // 규칙도 미국과 같다 — 이번 주 매출>0 매장만 · 금액은 달러 정수 · 등급 = 최근 4주 주당 매출(아래 ctyTier_)
 var ctyStoreReg = 'ALL';
-const CTY_WOS_WHY = '캐나다는 판매 이력이 짧아(첫 판매 W30) 소진주수를 계산하지 않습니다';
+// 2026-12-03 민경 「단위가 미국 계산식과 같은지 확인한 뒤 같으면 켜」 — 확인: 캐나다 매장 행은 미국과 같은 원본(Weekly Sales by Location 「Weekly」 탭)의
+//   같은 열(매출 = Week End Sales Net $, 매장재고 = Week End Inv Retail · 판매가 기준 금액)이라 소진주수 = 매장재고 ÷ 최근 4주 주당 매출을 미국과 같은 식으로 켠다
+const CTY_WOS_NOTE = '소진주수(WOS) = 매장재고(판매가 기준 금액) ÷ 최근 4주 주당 매출 — 캐나다도 미국과 같은 원본·같은 식';
 // Code.gs bmTier_ 와 같은 규칙·같은 임계값 — 최근 4주 주당 매출 $200↑ / $100~200 / $50~100 / $50↓
 function ctyTier_(v) { return v >= 200 ? 'Tier 1' : v >= 100 ? 'Tier 2' : v >= 50 ? 'Tier 3' : 'Tier 4'; }
 function ctyCaStores_(D) {
@@ -4977,7 +5062,8 @@ function ctyCaStores_(D) {
     var last4 = Math.round(l4 / (c4 || 1)), prev = rd(pi), wow = cur - prev;
     // 추이 — 미국 표와 같은 주차 축(D.weeks)에 맞추고, 캐나다 진입(W28) 이전 칸은 비운다
     var hist = D.weeks.map(function(w){ var k = c.weeks.indexOf(w); return (k < 0 || k < ei) ? null : rd(k); });
-    var r = [st.n, st.reg || '미매핑', ctyTier_(last4), hist, last4, cur, prev, Math.round(st.inv || 0), null,
+    var inv = Math.round(st.inv || 0), wos = last4 > 0 ? Math.round(inv / last4 * 10) / 10 : 0;   // Code.gs parseBM_ wos2 와 같은 식
+    var r = [st.n, st.reg || '미매핑', ctyTier_(last4), hist, last4, cur, prev, inv, wos,
              wow > 0 ? '▲' : (wow < 0 ? '▼' : '–'), st.kor || ''];
     r._ca = true;
     rows.push(r);
@@ -5012,15 +5098,12 @@ window.ctyStoreRows_ = function(rows, D) {
   if (CTY !== 'US') {
     var ca = ctyCaStores_(D);
     out = CTY === 'CA' ? ca
-        : rows.map(function(s){ var x = s.slice(); x[8] = null; return x; }).concat(ca);   // 전체 — 소진주수는 끈다(승인 4)
+        : rows.concat(ca);   // 전체 — 2026-12-03 캐나다 소진주수를 켜면서 미국 소진주수도 그대로 둔다
     out.sort(function(a, b){ return b[5] - a[5]; });
   }
-  // 「매장 재고 4주 미만」 버튼은 소진주수 기반 — 캐나다·전체에서 잠근다
+  // 「매장 재고 4주 미만」 버튼 — 2026-12-03 캐나다 소진주수를 켜면서 잠금 해제 (예전 잠금이 남아 있으면 푼다)
   var low = document.querySelector('#stBtns [data-t="LOW"]');
-  if (low) {
-    if (CTY === 'US') { if (low.classList.contains('cty-locked')) { low.classList.remove('cty-locked'); low.disabled = false; low.title = ''; } }
-    else { low.classList.add('cty-locked'); low.disabled = true; low.title = CTY_WOS_WHY; }
-  }
+  if (low && low.classList.contains('cty-locked')) { low.classList.remove('cty-locked'); low.disabled = false; low.title = ''; }
   ctyRegBtns_(out);
   if (ctyStoreReg !== 'ALL') out = out.filter(function(s){ return ctyRegOf_(s) === ctyStoreReg; });   // 「권역 전체」면 거르지 않는다 — 미매핑 매장도 반드시 보인다
   return out;
@@ -5030,7 +5113,6 @@ window.ctyStoreAfter_ = function(shown, rows, foot, tb, D) {
   var ei = D.weeks.indexOf(CA_ENTRY_WEEK);
   tb.querySelectorAll('tr').forEach(function(tr){
     var s = shown[+tr.dataset.i]; if (!s) return;
-    var wosTd = tr.lastElementChild; if (wosTd) { wosTd.title = CTY_WOS_WHY; wosTd.style.color = '#7b8194'; }
     if (!s._ca || ei < 0) return;
     // 스파크라인 — 캐나다 진입(W28) 점선
     var svg = tr.querySelector('svg'); if (!svg) return;
@@ -5045,7 +5127,46 @@ window.ctyStoreAfter_ = function(shown, rows, foot, tb, D) {
     + (ctyStoreReg !== 'ALL' ? ' · 권역 ' + ctyStoreReg : '')
     + ' · 추이 = ' + D.weeks[0] + '~' + CW + ' (캐나다는 ' + CA_ENTRY_WEEK + '부터, 점선 = 캐나다 진입)'
     + ' · 등급 = 최근 4주 주당 매출, 미국과 같은 기준'
-    + ' · <span class="cty-na">WOS — ' + CTY_WOS_WHY + (CTY === 'ALL' ? ' (전체에서는 미국 매장도 끕니다)' : '') + '</span>';
+    + ' · ' + CTY_WOS_NOTE;
+};
+// ═══ 2026-12-03 민경 「캐나다 권역 매장당 매출·등급 분포 추가」 ═══════════════════════════
+// 권역(SpD)·등급 분포 차트도 국가 칩을 따른다. 미국이면 null(Code.gs D.regions·D.tiers 그대로).
+// 캐나다 = 매장별 표와 같은 행(ctyCaStores_ · 이번 주 매출>0)으로 Code.gs parseBM_ 와 같은 식:
+//   SpD = 권역 이번 주 매출 ÷ 판매 매장 수 · 전주 SpD = 그 매장 중 전주 매출>0 매장의 전주 매출 ÷ 그 수 · 등급 = 최근 4주 주당 매출
+// 전체 = 미국 권역 + 캐나다 권역을 나란히(권역 이름이 겹치지 않음) · 등급 수·매출 비중은 두 나라 합
+function ctyCaRegions_(rows) {
+  var A = {};
+  rows.forEach(function(s){ var k = s[1] || '미매핑', g = A[k] || (A[k] = { region: k, stores: 0, sales25: 0, inv: 0, prevSales: 0, prevStores: 0 });
+    g.stores++; g.sales25 += s[5]; g.inv += s[7]; if (s[6] > 0) { g.prevSales += s[6]; g.prevStores++; } });
+  return Object.keys(A).map(function(k){ var g = A[k];
+    return { region: g.region, stores: g.stores, inv: g.inv, sales25: g.sales25, _ca: true,
+      spd25: g.stores ? Math.round(g.sales25 / g.stores * 10) / 10 : 0,
+      spd24: g.prevStores ? Math.round(g.prevSales / g.prevStores * 10) / 10 : 0 }; });
+}
+window.ctyRegions_ = function(D) {
+  ctyBadgeSet_('bmRegBadge');
+  if (CTY === 'US') return null;
+  var ca = ctyCaRegions_(ctyCaStores_(D)).sort(function(a, b){ return b.spd25 - a.spd25; });
+  if (CTY === 'CA') return ca;
+  return D.regions.concat(ca.map(function(r){ return r.region === '미매핑' ? Object.assign({}, r, { region: '캐나다 미매핑' }) : r; }));   // 미국 「미매핑」과 구분
+};
+window.ctyRegionsFoot_ = function(host) {
+  if (!host || CTY === 'US') return;
+  host.insertAdjacentHTML('beforeend', '<div class="foot">' + (CTY === 'CA' ? '캐나다 권역 3곳 + 권역 미매핑 매장' : '왼쪽 = 미국 권역 · 오른쪽 = 캐나다 권역(Ontario·Western·Eastern·미매핑)')
+    + ' · 캐나다 = 매장별 표와 같은 매장(이번 주 판매 발생) · 미국과 같은 식(권역 이번 주 매출 ÷ 판매 매장 수, 달러)</div>');
+};
+window.ctyTiers_ = function(D) {
+  ctyBadgeSet_('bmTierBadge');
+  if (CTY === 'US') return null;
+  var c = caData_(), CW = D.weeks[D.weeks.length - 1];
+  var ca = ctyCaStores_(D), cw = c ? c.wk.find(function(x){ return x.w === CW; }) : null;
+  var caAct = cw ? cw.act : ca.length, caBm = cw ? cw.bm : ca.reduce(function(a, s){ return a + s[5]; }, 0);
+  var cnt = function(list){ var t = { 'Tier 1': 0, 'Tier 2': 0, 'Tier 3': 0, 'Tier 4': 0 }; list.forEach(function(s){ t[s[2]]++; }); return t; };
+  if (CTY === 'CA') return { tiers: cnt(ca), stores: ca, act: caAct, bm: caBm,
+    note: ' 캐나다 = 매장별 표와 같은 매장 · 판매 발생 매장 수·B&M 매출은 캐나다 주간 합계(Raw_CA_주간).' };
+  var all = D.stores.concat(ca);
+  return { tiers: cnt(all), stores: all, act: D.kpi.stores[0] + caAct, bm: D.kpi.bm[0] + caBm,
+    note: ' 전체 = 미국 ' + D.stores.length + ' + 캐나다 ' + ca.length + '개 매장 · 판매 발생 매장 수·B&M 매출은 두 나라 주간 합계의 합.' };
 };
 // ═══ 국가 분리 6차 (2026-11-11) — B&M 「매출 추이」·「이상 징후」 · SKU 「SKU별 상세」 · 퍼포먼스·온사이트 안내 ═══
 // 🛑 CTY 를 읽는 곳 ⑫ 온라인매출 탭(onlCty_) ⑬ ctyBmTrend_·ctyBmSignals_ ⑭ ctySkuDetail_ ⑮ ctyNoDataNote_
@@ -5191,6 +5312,10 @@ window.ctyBmSignals_ = function(sig, D, CW, PW) {
         a: d > 0 ? '상승 요인 확인 후 타 권역 적용 검토' : '하락 요인 점검', v: -0.5 });
     });
   }
+  // 2026-12-03 캐나다 매장 재고 소진 — 미국 규칙과 같다(매장 소진주수 0 이상 4주 미만 · 매장별 표와 같은 값)
+  var lowCa = ctyCaStores_(D).filter(function(s){ return s[8] != null && s[8] >= 0 && s[8] < 4; });
+  if (lowCa.length) out.push({ g:'warn', t:'[캐나다] 매장 재고 소진 — ' + lowCa.length + '개 매장',
+    d:'매장 재고 4주 미만. 상위: ' + lowCa.slice(0, 4).map(function(s){ return s[0] + '(' + s[8] + '주)'; }).join(' · '), a:'매장 보충 요청 대상', v:300 });
   // 7차 (2026-12-03) — 캐나다 SKU 재고 (Raw_CA_BM재고 원본). 원본 In-Stock%로 80% 경보선만 판정하고,
   //   캐나다 원본에 없는 자료(품절 매장 수·물류센터 실보유·4주 평균 판매)가 필요한 규칙은 「자료 없음」 줄로 남긴다(해당 없음과 구분)
   var cb = cabmWeek_(CW);
@@ -5205,8 +5330,7 @@ window.ctyBmSignals_ = function(sig, D, CW, PW) {
     [['결품 심각', '닷컴 실보유 주수를 만들 닷컴 4주 평균 판매가 캐나다 원본에 없습니다'],
      ['세포라 내부 배분 지연 · 물류센터 미입고', '품절 매장 수와 물류센터 실보유가 캐나다 원본에 없어 매장당 보낼 수 있는 개수를 계산할 수 없습니다'],
      ['미리 경보 (세포라 창고 여유)', '물류센터 실보유가 캐나다 원본에 없습니다'],
-     ['B&M·.COM 보충 신호 · 닷컴 경보', '캐나다 원본 WOS(w/OO)는 미국 소진주수와 계산 기준이 달라 같은 경보선으로 판정하지 않습니다'],
-     ['매장 재고 소진', CTY_WOS_WHY]
+     ['B&M·.COM 보충 신호 · 닷컴 경보', '캐나다 원본 WOS(w/OO)는 미국 소진주수와 계산 기준이 달라 같은 경보선으로 판정하지 않습니다']
     ].forEach(function(p){ out.push({ g:'na', t:'[캐나다] ' + p[0] + ' — 자료 없음', d: p[1], a:'', v:0 }); });
   }
   return out;
